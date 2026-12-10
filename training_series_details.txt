@@ -1,0 +1,29 @@
+📢 FDE Training Series | Day 3 – FastAPI & Testing
+🎯 Focus for today: Building REST APIs with FastAPI and Testing
+Today, we'll move from Python fundamentals to building real-world APIs using FastAPI. We'll explore how to create endpoints, handle requests, integrate databases, secure APIs, and test our implementations.
+✅ What you'll cover
+1. FastAPI Fundamentals
+Introduction to FastAPI and its features
+Setting up a FastAPI project
+Path parameters and query parameters
+Request bodies and data validation
+2. Building REST APIs
+Response models and HTTP status codes
+Implementing CRUD operations
+Dependency injection
+Organizing APIs using routers
+3. Database & Authentication
+Database integration using SQLModel
+JWT authentication and authorization
+Async programming and background tasks
+Middleware and CORS
+4. API Testing & Deployment
+Introduction to Pytest
+Writing test cases for API endpoints
+Testing API functionality
+Docker basics and deployment overview
+📎 Learning Resource
+🌐 FastAPI Tutorial: FastAPI Tutorial | AI Hints
+The tutorial includes 12 lessons, code examples, screenshots and practical explanations to help you follow along.
+🏁 Today's goal:
+Build a working REST API using FastAPI, implement basic CRUD operations, understand database integration, and write test cases for your API endpoints.
