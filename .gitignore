@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+# Notebooks
+.ipynb_checkpoints/
+# Secrets / local config
+.env
+# Runtime logs
+ollama.log
+# OS
+.DS_Store

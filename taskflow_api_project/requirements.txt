@@ -1,5 +1,0 @@
-fastapi
-uvicorn[standard]
-sqlmodel
-python-jose[cryptography]
-pwdlib[argon2]
