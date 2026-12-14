@@ -1,0 +1,4 @@
+# Optional: only for examples/instructor_demo.py (the library shown in the video)
+-r requirements.txt
+instructor>=1.3
+openai>=1.30

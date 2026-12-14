@@ -1,21 +1,13 @@
-📢 FDE Training Series | Day 4 – Large Language Models (LLMs)
-🎯 Focus for today: Understanding how LLMs work and how to use them effectively
- 
-Today, we'll move from building APIs to understanding the technology behind modern AI assistants. We'll explore how LLMs work, how they are trained, how to prompt and control them, how to extend them with your own data and tools, and how to use them safely. We'll finish with hands-on practice, including connecting to a free, open-source LLM from Python.
- 
-What's included
-🎥 Video (about 14 minutes): narrated walkthrough of all 8 modules
-📄 Participant handout (20 pages): detailed notes, diagrams, comparison tables, hands-on worksheets and a glossary
-🛠️ Hands-on connection guide (6 pages): step-by-step setup of a free, open-source LLM (Ollama) on your own computer, with a first Python API call
-What it covers
-Introduction to LLMs: AI → ML → Deep Learning → GenAI, how LLMs differ from traditional software and search, use cases and limitations
-Types of LLMs: base vs chat, reasoning, multimodal, open-weight vs proprietary, dense vs Mixture-of-Experts
-How LLMs work: next-token prediction, tokens, embeddings, transformers and attention, context windows
-How LLMs are trained: data preparation, pre-training, fine-tuning (SFT), alignment (RLHF and DPO)
-Prompting and control: prompt structure, zero-shot, few-shot, chain-of-thought, structured outputs, temperature, top-p and max tokens
-Extending LLMs: RAG, tool calling and agents, and when to use prompting vs RAG vs fine-tuning
-Risks and responsible use: hallucinations, bias, privacy, prompt injection, cost, latency and basic evaluation
-Hands-on playground tasks: token counting, temperature comparison, prompt refinement, and a hallucination vs grounded-context test
-How to use it: watch the video first, then work through the handout. Module 8 and the connection guide give you practical exercises to try yourself.
- 
-Please note: use only approved tools, and don't paste confidential or personal data into any AI tool. Check with IT before installing software on a company laptop.
+🚀 Day 5/31 – LLM Connector - Structured LLM Outputs (Hands-on Demo)
+Yesterday we looked at what LLMs are. Today's focus is making their responses reliable enough to use in real applications. 🛠️
+📚 Key concepts
+🔹 Model abstraction: One common interface, so you can switch providers without rewriting your app
+🔹 Prompts: Clear instructions that define the task and expected format
+🔹 Structured output: Responses as JSON that follows a defined schema
+🔹 Validation: Check the output before your code relies on it
+🔹 Retries: Handle failures and invalid responses gracefully
+💻 Hands-on task
+Implement a provider-independent LLM wrapper that returns validated JSON.
+✅ Deliverables
+LLM connector
+Sample outputs

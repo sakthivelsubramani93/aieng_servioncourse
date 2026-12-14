@@ -1,79 +1,113 @@
-# FDE Training Series: Day 4, Large Language Models
+# FDE Training Series | Day 5: LLM Connector, Structured Outputs
 
-Hands-on code for Day 4 (LLM fundamentals) using a **free, open-weight model run locally with Ollama**.
-Covers: tokens, embeddings, prompting and sampling controls, RAG, tool calling, risks, and basic evaluation.
+A small, provider-independent LLM wrapper that returns **validated JSON**.
 
-> **Safety:** use only approved tools. Do not put confidential or personal data into any AI tool.
-> All sample data here is fictional. Check with IT before installing software on a company laptop.
+> Don't just ask an LLM for JSON. **Validate it, and retry when it fails.**
 
-## Repository layout
+> **Safety:** use only approved tools and never send confidential or personal data to any LLM.
+> All sample inputs are fictional. Keep API keys in environment variables, never in code.
+
+## How it works
 
 ```
-fde-day4-llm/
-├── notebooks/
-│   └── FDE_Day4_LLM_Colab.ipynb   # all 8 modules, runs in Google Colab
-├── fde_llm/                       # tiny reusable helpers (Ollama client, redaction)
-├── scripts/                       # one script per exercise + run_all
-│   ├── first_call.py              # connection check + first API call
-│   ├── token_counting.py          # Task 1
-│   ├── temperature_comparison.py  # Task 2
-│   ├── prompt_refinement.py       # Task 3
-│   ├── hallucination_test.py      # Task 4
-│   ├── rag_demo.py                # RAG + mini evaluation
-│   ├── tool_agent.py              # tool calling / agent loop
-│   └── run_all.py
-├── tests/test_basic.py            # offline unit tests
-├── results/                       # CSV outputs are written here
-├── docs/screenshots/              # put your playground screenshots here
-├── requirements.txt
-└── requirements-dev.txt
+ your app code
+      │   connector.generate(prompt, SupportTicket)          <- Pydantic schema = the contract
+      ▼
+ ┌─────────────────────────────── LLMConnector ───────────────────────────────┐
+ │ 1. build prompt: instructions + JSON Schema                                 │
+ │ 2. provider.complete(messages)  ──►  Ollama | OpenAI-compatible | Anthropic │
+ │ 3. extract JSON (handles ```fences``` and chatter)                          │
+ │ 4. validate with Pydantic (types, enums, ranges, lengths)                   │
+ │ 5. invalid? send the validation errors back to the model and retry          │
+ │    transport error (429/5xx/timeout)? exponential backoff and retry         │
+ │ 6. out of attempts -> StructuredOutputError (with full attempt log)         │
+ └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## Option A: Google Colab
-1. Open `notebooks/FDE_Day4_LLM_Colab.ipynb` in Colab (File > Upload notebook).
-2. Runtime > Change runtime type > T4 GPU (recommended).
-3. Run all cells top to bottom.
+| Concept | Where |
+|---|---|
+| Model abstraction | `llm_connector/base.py` (`LLMProvider`), `providers/`, `factory.py` |
+| Prompts | `DEFAULT_SYSTEM` + schema injection in `connector.py` |
+| Structured output | Pydantic models in `schemas.py`; native schema constraint on Ollama |
+| Validation | `schema.model_validate(...)` in `connector.py` |
+| Retries | validation retries with error feedback + backoff for transient errors |
 
-## Option B: Run locally with Ollama
+## Layout
+
+```
+fde-day5-llm-connector/
+├── llm_connector/
+│   ├── connector.py        # LLMConnector: prompt, parse, validate, retry
+│   ├── base.py             # LLMProvider interface + LLMResponse
+│   ├── providers/          # ollama.py, openai_compat.py, anthropic.py, mock.py
+│   ├── factory.py          # get_provider / get_connector (by name or LLM_PROVIDER env)
+│   ├── schemas.py          # SupportTicket, SentimentResult, MeetingNotes
+│   ├── json_utils.py       # extract_json
+│   ├── http.py, errors.py
+├── examples/               # run_samples.py, provider_switch.py, instructor_demo.py
+├── tests/                  # 18 offline tests (no network, no API keys)
+├── notebooks/Day5_LLM_Connector_Colab.ipynb
+├── outputs/                # sample outputs (see outputs/README.md)
+└── requirements*.txt
+```
+
+## Quick start (local, free: Ollama)
+
 ```bash
-# 1. Install Ollama from https://ollama.com (check with IT first on company laptops)
-ollama serve &                      # skip if the Ollama app is already running
-ollama pull llama3.2:3b             # chat model (~2 GB); use llama3.2:1b on weak machines
-ollama pull nomic-embed-text        # embedding model (~270 MB)
-
-# 2. Python environment
-python -m venv .venv
-source .venv/bin/activate           # Windows: .venv\Scripts\activate
+ollama serve &                       # skip if the app is running
+ollama pull llama3.2:3b
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# 3. Run (from the repo root)
-python -m scripts.first_call        # connection check
-python -m scripts.run_all           # everything, in order
+python -m examples.run_samples --provider ollama      # writes outputs/sample_outputs_ollama.json
 ```
-Run a single exercise, e.g. `python -m scripts.temperature_comparison`.
 
-### Configuration (environment variables)
-| Variable | Default | Purpose |
-|---|---|---|
-| `OLLAMA_HOST` | `http://localhost:11434` | Ollama server address |
-| `LLM_MODEL` | `llama3.2:3b` | Chat model |
-| `EMBED_MODEL` | `nomic-embed-text` | Embedding model |
+```python
+from llm_connector import get_connector
+from llm_connector.schemas import SupportTicket
 
-## Tests (no server needed)
+conn = get_connector("ollama")                       # or "openai" / "anthropic"
+ticket = conn.generate("Priya from Acme: payment gateway down 3 hours, fix ASAP!", SupportTicket)
+print(ticket.priority, ticket.needs_human)           # a real, typed SupportTicket object
+```
+
+### Switching providers (no app changes)
+| Provider | Setup |
+|---|---|
+| `ollama` | local server, `OLLAMA_MODEL` (default `llama3.2:3b`) |
+| `openai` | `OPENAI_API_KEY`; set `OPENAI_BASE_URL` for Groq, Together, vLLM, LM Studio or Ollama's `/v1` |
+| `anthropic` | `ANTHROPIC_API_KEY`; set `ANTHROPIC_MODEL` (model names change, check the docs) |
+| `mock` | scripted responses for tests and offline demos |
+
+`LLM_PROVIDER=anthropic python -m examples.provider_switch` runs the same code on a different provider.
+
+### Add your own schema
+```python
+class Invoice(BaseModel):
+    vendor: str
+    total: float = Field(gt=0)
+    currency: Literal["INR", "USD", "EUR"]
+```
+`conn.generate(text, Invoice)`. The constraints are your validation rules.
+
+### Add a provider
+Subclass `LLMProvider`, implement `complete(messages, *, schema, temperature, max_tokens) -> LLMResponse`,
+raise `ProviderError(retryable=True/False)` on failures, and register it in `factory.py`.
+
+## Tests
 ```bash
 pip install -r requirements-dev.txt
 pytest -q
 ```
+Tests cover: valid first try, retry with error feedback, invalid JSON, fenced JSON, exhausted retries,
+retryable vs non-retryable provider errors, and each provider's request/response shape.
 
-## Results checklist
-- [ ] `results/token_counting.csv` + screenshot
-- [ ] `results/temperature_comparison.csv` + screenshot
-- [ ] `results/prompt_refinement.csv` + screenshot
-- [ ] `results/hallucination_test.csv` + screenshot
-- [ ] `results/rag_eval.csv`
-- [ ] Screenshots saved in `docs/screenshots/`
+## Using the `instructor` library (from the video)
+`examples/instructor_demo.py` does the same job with `instructor` + Ollama's OpenAI-compatible endpoint
+(`pip install -r requirements-instructor.txt`). Compare it with this connector: Instructor gives you
+`response_model=` and `max_retries=` in one call; this project shows what is happening underneath.
 
-## Notes
-- LLM outputs are non-deterministic; your results will differ from anyone else's. That is expected.
-- Small local models are weaker at tool calling and resisting prompt injection than large hosted models.
-- Regex redaction (`fde_llm/safety.py`) is illustrative, not a complete privacy solution.
+## Known limits
+- Validation guarantees the *shape* and constraints, not the *truth*. A model can return valid JSON with a wrong value.
+- Small local models may need more than one retry for complex schemas; raise `max_attempts` or simplify the schema.
+- Retries cost tokens and latency; check `result.retries_used` and token counts via `generate_with_meta`.
