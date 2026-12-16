@@ -1,13 +1,23 @@
-🚀 Day 5/31 – LLM Connector - Structured LLM Outputs (Hands-on Demo)
-Yesterday we looked at what LLMs are. Today's focus is making their responses reliable enough to use in real applications. 🛠️
-📚 Key concepts
-🔹 Model abstraction: One common interface, so you can switch providers without rewriting your app
-🔹 Prompts: Clear instructions that define the task and expected format
-🔹 Structured output: Responses as JSON that follows a defined schema
-🔹 Validation: Check the output before your code relies on it
-🔹 Retries: Handle failures and invalid responses gracefully
-💻 Hands-on task
-Implement a provider-independent LLM wrapper that returns validated JSON.
+🚀 Day 6/31 – Context Engineering for AI Agents
+Yesterday we focused on making LLM outputs reliable and structured. Today's focus is on providing the right context so AI agents can reason effectively, make better decisions, and deliver more accurate results. 🧠
+ 
+📊 Key Concepts
+🔹 Context Engineering: Designing and supplying the right information to an AI agent at the right time.
+🔹 Context Window: The amount of information an LLM can process in a single interaction.
+🔹 Memory Management: Enabling agents to retain and utilize relevant past interactions.
+🔹 Retrieval-Augmented Generation (RAG): Fetching relevant external knowledge to improve responses.
+🔹 Tool Usage: Providing agents access to APIs, databases, and systems to perform tasks effectively.
+🔹 Context Optimization: Reducing unnecessary information while preserving what's important for decision-making.
+ 
+💻 Hands-on Task
+Build a simple AI agent that retrieves relevant information from a knowledge source and uses it to answer user queries with contextual accuracy.
+ 
 ✅ Deliverables
-LLM connector
-Sample outputs
+• Agent workflow design
+• Context retrieval implementation
+• Sample query and response outputs
+ 
+🎥 Watch: Instructor – Context Engineering for AI Agents
+https://www.youtube.com/watch?v=F5zqRV7gEag
+ 
+💡 Key Takeaway: The quality of an AI agent depends not just on the model, but on the context provided. Better context leads to better decisions, actions, and outcomes. 🚀
