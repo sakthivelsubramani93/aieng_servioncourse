@@ -1,113 +1,87 @@
-# FDE Training Series | Day 5: LLM Connector, Structured Outputs
+# Day 6 - Context Engineering for AI Agents
 
-A small, provider-independent LLM wrapper that returns **validated JSON**.
+A small customer-support agent that decides **what goes into the model's context** on every turn:
+the right knowledge, the right memory, the right tool result, and nothing else.
 
-> Don't just ask an LLM for JSON. **Validate it, and retry when it fails.**
-
-> **Safety:** use only approved tools and never send confidential or personal data to any LLM.
-> All sample inputs are fictional. Keep API keys in environment variables, never in code.
-
-## How it works
+## 1. Agent workflow design
 
 ```
- your app code
-      │   connector.generate(prompt, SupportTicket)          <- Pydantic schema = the contract
-      ▼
- ┌─────────────────────────────── LLMConnector ───────────────────────────────┐
- │ 1. build prompt: instructions + JSON Schema                                 │
- │ 2. provider.complete(messages)  ──►  Ollama | OpenAI-compatible | Anthropic │
- │ 3. extract JSON (handles ```fences``` and chatter)                          │
- │ 4. validate with Pydantic (types, enums, ranges, lengths)                   │
- │ 5. invalid? send the validation errors back to the model and retry          │
- │    transport error (429/5xx/timeout)? exponential backoff and retry         │
- │ 6. out of attempts -> StructuredOutputError (with full attempt log)         │
- └─────────────────────────────────────────────────────────────────────────────┘
+                     user query
+                         |
+                         v
+              +----------------------+
+              |  ROUTER              |  order ID + "where/status/track"?
+              +----------+-----------+
+                 yes |         | no
+                     v         v
+        +----------------+  +---------------------------+
+        | TOOL           |  | MEMORY                    |
+        | order_status() |  | resolve follow-ups        |
+        | (mock API/DB)  |  | ("what about X?" borrows  |
+        +-------+--------+  |  last KB question)        |
+                |           +-------------+-------------+
+                |                         v
+                |           +---------------------------+
+                |           | RETRIEVAL (BM25)          |
+                |           | section-level chunks,     |
+                |           | stemming, query synonyms  |
+                |           +-------------+-------------+
+                |                         v
+                |           +---------------------------+
+                |           | CONTEXT OPTIMIZATION      |
+                |           | - min score threshold     |
+                |           | - drop chunks << best one |
+                |           | - ~350-word budget        |
+                |           | - coverage gate (grounding)|
+                |           +------+------------+-------+
+                |              ok  |            | not covered
+                |                  v            v
+                |        +----------------+  +---------------------+
+                |        | GENERATE       |  | "I don't know" +    |
+                |        | Claude (if API |  | hand off to human   |
+                |        | key) or        |  +---------------------+
+                |        | extractive     |
+                |        +--------+-------+
+                v                 v
+              answer + sources, saved to short-term memory (last 3 turns)
 ```
 
-| Concept | Where |
+| Concept from today | Where it lives in `agent.py` |
 |---|---|
-| Model abstraction | `llm_connector/base.py` (`LLMProvider`), `providers/`, `factory.py` |
-| Prompts | `DEFAULT_SYSTEM` + schema injection in `connector.py` |
-| Structured output | Pydantic models in `schemas.py`; native schema constraint on Ollama |
-| Validation | `schema.model_validate(...)` in `connector.py` |
-| Retries | validation retries with error feedback + backoff for transient errors |
+| Context engineering | `SupportAgent.ask()` decides what enters the prompt each turn |
+| Context window | `TOKEN_BUDGET` caps retrieved context |
+| Memory management | `memory` (last 3 turns) + `last_kb_query` for follow-ups |
+| RAG | `load_chunks()` -> `BM25.search()` -> `_generate()` with cited sources |
+| Tool usage | `order_status_tool()` behind a simple router |
+| Context optimization | `_build_context()` thresholds + budget, and `coverage()` grounding gate |
 
-## Layout
+## 2. Context retrieval implementation
 
-```
-fde-day5-llm-connector/
-├── llm_connector/
-│   ├── connector.py        # LLMConnector: prompt, parse, validate, retry
-│   ├── base.py             # LLMProvider interface + LLMResponse
-│   ├── providers/          # ollama.py, openai_compat.py, anthropic.py, mock.py
-│   ├── factory.py          # get_provider / get_connector (by name or LLM_PROVIDER env)
-│   ├── schemas.py          # SupportTicket, SentimentResult, MeetingNotes
-│   ├── json_utils.py       # extract_json
-│   ├── http.py, errors.py
-├── examples/               # run_samples.py, provider_switch.py, instructor_demo.py
-├── tests/                  # 18 offline tests (no network, no API keys)
-├── notebooks/Day5_LLM_Connector_Colab.ipynb
-├── outputs/                # sample outputs (see outputs/README.md)
-└── requirements*.txt
-```
+- **Chunking:** one chunk per `##` section of each markdown file in `kb/` (small, self-contained, citable).
+- **Ranking:** BM25 over title + section + text, with a light stemmer (`locked` ~ `lock`) and query-only synonyms (`return` -> `refund`).
+- **Noise control:** drop chunks below a score floor or far below the best hit, then enforce the word budget.
+- **Grounding gate:** if the best chunk covers less than 60% of the question's key terms (unknown terms count heavily), the agent says it doesn't know rather than answering from an unrelated chunk.
+- **Generation:** with `ANTHROPIC_API_KEY` set (and `pip install anthropic`), Claude answers strictly from the retrieved context and cites sources. Without a key it falls back to an extractive answer so the demo runs offline. The model name can be overridden with `CLAUDE_MODEL`.
 
-## Quick start (local, free: Ollama)
+## 3. Run it
 
 ```bash
-ollama serve &                       # skip if the app is running
-ollama pull llama3.2:3b
-python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-
-python -m examples.run_samples --provider ollama      # writes outputs/sample_outputs_ollama.json
+python3 agent.py                       # interactive
+python3 agent.py "How do I reset my password?"
+cat queries.txt | python3 agent.py     # batch
 ```
 
-```python
-from llm_connector import get_connector
-from llm_connector.schemas import SupportTicket
+Sample queries and responses (with the retrieval trace) are in `sample_outputs.txt`.
 
-conn = get_connector("ollama")                       # or "openai" / "anthropic"
-ticket = conn.generate("Priya from Acme: payment gateway down 3 hours, fix ASAP!", SupportTicket)
-print(ticket.priority, ticket.needs_human)           # a real, typed SupportTicket object
-```
+## 4. What I learned while building it
 
-### Switching providers (no app changes)
-| Provider | Setup |
-|---|---|
-| `ollama` | local server, `OLLAMA_MODEL` (default `llama3.2:3b`) |
-| `openai` | `OPENAI_API_KEY`; set `OPENAI_BASE_URL` for Groq, Together, vLLM, LM Studio or Ollama's `/v1` |
-| `anthropic` | `ANTHROPIC_API_KEY`; set `ANTHROPIC_MODEL` (model names change, check the docs) |
-| `mock` | scripted responses for tests and offline demos |
+- The first version looked fine on easy questions but failed on follow-ups and out-of-scope ones. Memory that expands *every* short query pollutes retrieval ("capital of France" got matched to gift cards), so expansion now fires only on follow-up cues, and only from the last question answered from the knowledge base.
+- Generic words ("item") dominated scoring, so they became domain stopwords.
+- Letting synonyms rewrite the documents as well as the query boosted the wrong section; applying them to the query only fixed it.
+- Refusing is part of context quality: the coverage gate turned two confidently wrong answers into honest "I don't know" answers.
 
-`LLM_PROVIDER=anthropic python -m examples.provider_switch` runs the same code on a different provider.
+## 5. Known limits and next steps
 
-### Add your own schema
-```python
-class Invoice(BaseModel):
-    vendor: str
-    total: float = Field(gt=0)
-    currency: Literal["INR", "USD", "EUR"]
-```
-`conn.generate(text, Invoice)`. The constraints are your validation rules.
-
-### Add a provider
-Subclass `LLMProvider`, implement `complete(messages, *, schema, temperature, max_tokens) -> LLMResponse`,
-raise `ProviderError(retryable=True/False)` on failures, and register it in `factory.py`.
-
-## Tests
-```bash
-pip install -r requirements-dev.txt
-pytest -q
-```
-Tests cover: valid first try, retry with error feedback, invalid JSON, fenced JSON, exhausted retries,
-retryable vs non-retryable provider errors, and each provider's request/response shape.
-
-## Using the `instructor` library (from the video)
-`examples/instructor_demo.py` does the same job with `instructor` + Ollama's OpenAI-compatible endpoint
-(`pip install -r requirements-instructor.txt`). Compare it with this connector: Instructor gives you
-`response_model=` and `max_retries=` in one call; this project shows what is happening underneath.
-
-## Known limits
-- Validation guarantees the *shape* and constraints, not the *truth*. A model can return valid JSON with a wrong value.
-- Small local models may need more than one retry for complex schemas; raise `max_attempts` or simplify the schema.
-- Retries cost tokens and latency; check `result.retries_used` and token counts via `generate_with_meta`.
+- BM25 is lexical. Question 1 ("how long to return an item") ties between *Eligibility* and *How to request a refund*. Dense embeddings or a hybrid (BM25 + vector) with a reranker would resolve this class of problem.
+- Memory is a sliding window. Next steps: summarize older turns, and store durable user facts separately.
+- The tool router is rule-based. With an LLM, switch to native tool calling and let the model choose.

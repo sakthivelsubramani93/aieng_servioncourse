@@ -1,2 +1,3 @@
-pydantic>=2.5
-requests>=2.31
+# Core agent needs only the Python standard library.
+# Optional: use Claude for the final answer (set ANTHROPIC_API_KEY)
+anthropic
