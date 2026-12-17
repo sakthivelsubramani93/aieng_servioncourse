@@ -1,53 +1,56 @@
+health: {'status': 'ok', 'vector_db': 'memory', 'collection': 'documents', 'chunks_indexed': 0, 'embedder': 'hash', 'llm': 'extractive'} 
 
-USER : How long do I have to return an item for a refund?
-  [trace] query rewritten (memory / intent) -> 'days do I have to return an item for a refund?'
-  [trace] retrieved: refunds.md > Eligibility (2.47), refunds.md > How to request a refund (2.47), shipping.md > Lost packages (1.81)
-  [trace] context kept: 4/4 chunks, ~103 words; query coverage 1.00
-AGENT: Customers can request a full refund within 30 days of purchase for any unused product.
-  [sources] refunds.md > Eligibility; refunds.md > How to request a refund; shipping.md > Lost packages; shipping.md > Delivery times
+ingested acme_expense_policy.docx     chunks=3   replaced=False
+ingested acme_it_security.pdf         chunks=2   replaced=False
+ingested acme_leave_policy.md         chunks=4   replaced=False
+ingested rag_overview.md              chunks=6   replaced=False
 
-USER : What about digital subscriptions?
-  [trace] query rewritten (memory / intent) -> 'What about digital subscriptions? days do I have to return an item for a refund?'
-  [trace] retrieved: refunds.md > Eligibility (6.84), refunds.md > How to request a refund (2.47), shipping.md > Lost packages (1.81)
-  [trace] context kept: 2/4 chunks, ~54 words; query coverage 1.00
-AGENT: Digital subscriptions are refundable within 14 days of the first billing date.
-  [sources] refunds.md > Eligibility; refunds.md > How to request a refund
+Q: How many days of annual leave do I get?
+A: Full-time employees receive 24 days of paid annual leave per calendar year. [1]   [extractive]
+   source [1] acme_leave_policy.md > Annual leave (score 0.4387)
+   source [2] acme_leave_policy.md > Sick leave (score 0.2686)
 
-USER : How much does express shipping cost?
-  [trace] retrieved: shipping.md > Shipping costs (7.22), shipping.md > Delivery times (3.30), shipping.md > Tracking (1.11)
-  [trace] context kept: 2/4 chunks, ~48 words; query coverage 0.69
-AGENT: Express shipping costs 12.99 USD.
-  [sources] shipping.md > Shipping costs; shipping.md > Delivery times
+Q: How long must my password be?
+A: Passwords must be at least 14 characters long and must not be reused across systems. [1]   [extractive]
+   source [1] acme_it_security.pdf > intro (score 0.2544)
 
-USER : Where is my order A1001?
-  [trace] route=TOOL order_status
-AGENT: Order A1001: status=Shipped, carrier=BlueDart, ETA=2026-12-18, total=$42.50
-  [sources] tool:order_status
+Q: What is the hotel limit per night when travelling?
+A: Hotel stays are reimbursed up to 180 USD per night in major cities. [1]   [extractive]
+   source [1] acme_expense_policy.docx > Travel expenses (score 0.1967)
+   source [2] acme_expense_policy.docx > Meals and per diem (score 0.1587)
 
-USER : I got a damaged item, what should I do?
-  [trace] retrieved: refunds.md > Damaged items (3.74), account_security.md > Password reset (0.00), account_security.md > Two-factor authentication (0.00)
-  [trace] context kept: 1/4 chunks, ~28 words; query coverage 1.00
-AGENT: If an item arrives damaged, report it within 48 hours with a photo.
-  [sources] refunds.md > Damaged items
+Q: What is a vector database?
+A: A vector database stores embeddings together with metadata and finds the nearest vectors to a query very quickly using approximate nearest neighbour indexes such as HNSW. Qdrant is an open source vector database written in Rust. [1]   [extractive]
+   source [1] rag_overview.md > Vector databases (score 0.3922)
+   source [2] rag_overview.md > The retrieval and answer pipeline (score 0.2239)
 
-USER : My account got locked, why?
-  [trace] retrieved: account_security.md > Suspicious activity (3.71), account_security.md > Account deletion (1.89), account_security.md > Password reset (1.05)
-  [trace] context kept: 2/4 chunks, ~54 words; query coverage 1.00
-AGENT: We lock accounts after 5 failed login attempts for 15 minutes.
-  [sources] account_security.md > Suspicious activity; account_security.md > Account deletion
+Q: What is the capital of France?
+A: I don't have information about that in the ingested documents.   [no-context]
 
-USER : How do I reset my password?
-  [trace] retrieved: account_security.md > Password reset (5.47), account_security.md > Suspicious activity (3.33), account_security.md > Two-factor authentication (0.00)
-  [trace] context kept: 2/4 chunks, ~55 words; query coverage 1.00
-AGENT: Click "Forgot password" on the login page and enter your email. A reset link is sent and stays valid for 30 minutes.
-  [sources] account_security.md > Password reset; account_security.md > Suspicious activity
-
-USER : Do you sell gift cards in Antarctica?
-  [trace] retrieved: refunds.md > Non-refundable items (5.04), account_security.md > Password reset (0.00), account_security.md > Two-factor authentication (0.00)
-  [trace] context kept: 1/4 chunks, ~16 words; query coverage 0.50
-AGENT: I don't have that information in my knowledge base. I can connect you to a human agent.
-
-USER : What is the capital of France?
-  [trace] retrieved: account_security.md > Password reset (0.00), account_security.md > Two-factor authentication (0.00), account_security.md > Account deletion (0.00)
-  [trace] context kept: 0/4 chunks, ~0 words; query coverage 0.00
-AGENT: I don't have that information in my knowledge base. I can connect you to a human agent.
+=================== raw JSON: POST /search {"query":"sick leave days","top_k":2} ===================
+{
+    "query": "sick leave days",
+    "took_ms": 0.6,
+    "results": [
+        {
+            "score": 0.5459,
+            "doc_id": "doc_9c4f623593ce",
+            "filename": "acme_leave_policy.md",
+            "chunk_index": 1,
+            "heading": "Sick leave",
+            "text": "Employees receive 10 paid sick days per year. A medical certificate is required for absences longer than 2 consecutive days. Sick leave does not carry over to the next year."
+        },
+        {
+            "score": 0.337,
+            "doc_id": "doc_9c4f623593ce",
+            "filename": "acme_leave_policy.md",
+            "chunk_index": 0,
+            "heading": "Annual leave",
+            "text": "Full-time employees receive 24 days of paid annual leave per calendar year. Leave accrues monthly, and up to 5 unused days can be carried over into the next year. Leave requests should be submitted at least 2 weeks in advance through the HR portal and need manager approval."
+        }
+    ]
+}
+=================== known limitation: demo (hash) embedder matches words, not meaning ===================
+Q: How many days until passwords expire?
+A: Employees receive 10 paid sick days per year. A medical certificate is required for absences longer than 2 consecutive days. [1]  <- WRONG chunk (sick leave); the PDF says passwords expire every 180 days
+   top source: acme_leave_policy.md

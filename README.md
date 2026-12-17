@@ -1,87 +1,107 @@
-# Day 6 - Context Engineering for AI Agents
+# Day 7 - RAG & Document Ingestion Pipeline (Python + C#)
 
-A small customer-support agent that decides **what goes into the model's context** on every turn:
-the right knowledge, the right memory, the right tool result, and nothing else.
-
-## 1. Agent workflow design
+A working RAG backend: upload documents, they are chunked, embedded and stored in **Qdrant**; then ask questions and get
+answers with sources. Built twice with the same API contract: **Python (FastAPI)** and **C# (ASP.NET Core)**.
 
 ```
-                     user query
-                         |
-                         v
-              +----------------------+
-              |  ROUTER              |  order ID + "where/status/track"?
-              +----------+-----------+
-                 yes |         | no
-                     v         v
-        +----------------+  +---------------------------+
-        | TOOL           |  | MEMORY                    |
-        | order_status() |  | resolve follow-ups        |
-        | (mock API/DB)  |  | ("what about X?" borrows  |
-        +-------+--------+  |  last KB question)        |
-                |           +-------------+-------------+
-                |                         v
-                |           +---------------------------+
-                |           | RETRIEVAL (BM25)          |
-                |           | section-level chunks,     |
-                |           | stemming, query synonyms  |
-                |           +-------------+-------------+
-                |                         v
-                |           +---------------------------+
-                |           | CONTEXT OPTIMIZATION      |
-                |           | - min score threshold     |
-                |           | - drop chunks << best one |
-                |           | - ~350-word budget        |
-                |           | - coverage gate (grounding)|
-                |           +------+------------+-------+
-                |              ok  |            | not covered
-                |                  v            v
-                |        +----------------+  +---------------------+
-                |        | GENERATE       |  | "I don't know" +    |
-                |        | Claude (if API |  | hand off to human   |
-                |        | key) or        |  +---------------------+
-                |        | extractive     |
-                |        +--------+-------+
-                v                 v
-              answer + sources, saved to short-term memory (last 3 turns)
+fde-day7-rag-ingestion/
+├── python/            FastAPI app + tests + sample client        <- start here
+├── csharp/            ASP.NET Core minimal API (see csharp/README.md)
+├── notebook/          fde_day7_rag_ingestion.ipynb  -> upload to Google Colab
+├── docs/              4 sample documents (.md .md .pdf .docx)
+├── docker-compose.yml Qdrant server + Ollama (optional, for the full setup)
+├── sample_outputs.txt Real output of the sample client (copy of python/sample_outputs.txt)
+└── .env.example       every setting explained
 ```
 
-| Concept from today | Where it lives in `agent.py` |
+## Deliverables checklist
+
+| Deliverable | Where |
 |---|---|
-| Context engineering | `SupportAgent.ask()` decides what enters the prompt each turn |
-| Context window | `TOKEN_BUDGET` caps retrieved context |
-| Memory management | `memory` (last 3 turns) + `last_kb_query` for follow-ups |
-| RAG | `load_chunks()` -> `BM25.search()` -> `_generate()` with cited sources |
-| Tool usage | `order_status_tool()` behind a simple router |
-| Context optimization | `_build_context()` thresholds + budget, and `coverage()` grounding gate |
+| Document ingestion pipeline | `python/app/pipeline.py` (+ `loaders.py`, `chunking.py`, `embeddings.py`); C#: `IngestionService.cs` |
+| Retrieval API endpoints | `python/app/main.py` (`/search`, `/ask`, `/documents`...); C#: `Program.cs` |
+| Sample integration with a vector database | `python/app/vectorstore.py` (Qdrant); C#: `VectorStore.cs`; client: `python/scripts/ingest_samples.py` |
 
-## 2. Context retrieval implementation
-
-- **Chunking:** one chunk per `##` section of each markdown file in `kb/` (small, self-contained, citable).
-- **Ranking:** BM25 over title + section + text, with a light stemmer (`locked` ~ `lock`) and query-only synonyms (`return` -> `refund`).
-- **Noise control:** drop chunks below a score floor or far below the best hit, then enforce the word budget.
-- **Grounding gate:** if the best chunk covers less than 60% of the question's key terms (unknown terms count heavily), the agent says it doesn't know rather than answering from an unrelated chunk.
-- **Generation:** with `ANTHROPIC_API_KEY` set (and `pip install anthropic`), Claude answers strictly from the retrieved context and cites sources. Without a key it falls back to an extractive answer so the demo runs offline. The model name can be overridden with `CLAUDE_MODEL`.
-
-## 3. Run it
+## Quick start (Python, 2 minutes, no Docker, no API keys)
 
 ```bash
-python3 agent.py                       # interactive
-python3 agent.py "How do I reset my password?"
-cat queries.txt | python3 agent.py     # batch
+cd python
+./run.sh                                  # Windows: run.bat   (creates a venv, installs, starts the API)
+# open http://localhost:8000/docs         <- Swagger UI: upload files and try every endpoint
+# in a second terminal:
+python scripts/ingest_samples.py          # ingests ../docs and asks 5 questions
+python tests/test_api.py                  # end-to-end tests
+```
+Without `QDRANT_URL`, Qdrant runs **embedded** (data in `python/qdrant_data/`), so no server is needed.
+
+## Architecture
+
+```
+INGESTION   file ──► load & clean ──► chunk ──► embed ──► upsert into Qdrant
+            .pdf       strip junk,     by heading,  text→vector   id + vector + payload
+            .docx      fix hyphens     ~800 chars,  (batches      (text, filename, heading,
+            .md .txt                   100 overlap   of 32)        chunk_index, content_hash)
+
+RETRIEVAL   question ──► embed (same model!) ──► Qdrant cosine search (+ optional doc filter, min score)
+                                                        │
+                       /search  returns the top chunks ◄┤
+                       /ask     puts them in a prompt ──┴──► LLM or extractive answer ──► answer + [1] [2] sources
 ```
 
-Sample queries and responses (with the retrieval trace) are in `sample_outputs.txt`.
+| Concept from today | Where you can see it |
+|---|---|
+| Tokens / context window | `CHUNK_SIZE` and `top_k` decide how much text reaches the prompt (the context window is the budget) |
+| Embeddings | `embeddings.py`: `OllamaEmbedder` (neural) and `HashEmbedder` (offline stand-in) |
+| Vector database | `vectorstore.py`: collection, cosine distance, points, payload filters, scroll, delete |
+| Inference | `generation.py`: Ollama / Claude / extractive |
+| Ingestion pipeline | `pipeline.py`: load -> chunk -> embed -> upsert, with per-stage timings in the response |
+| Idempotency | doc id = hash of filename and chunk id = uuid5(doc, index): re-uploading **replaces** instead of duplicating |
 
-## 4. What I learned while building it
+## API (identical in Python and C#)
 
-- The first version looked fine on easy questions but failed on follow-ups and out-of-scope ones. Memory that expands *every* short query pollutes retrieval ("capital of France" got matched to gift cards), so expansion now fires only on follow-up cues, and only from the last question answered from the knowledge base.
-- Generic words ("item") dominated scoring, so they became domain stopwords.
-- Letting synonyms rewrite the documents as well as the query boosted the wrong section; applying them to the query only fixed it.
-- Refusing is part of context quality: the coverage gate turned two confidently wrong answers into honest "I don't know" answers.
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/health` | status, vector DB, embedder, chunks indexed |
+| POST | `/documents` | upload a file (multipart field `file`) and index it |
+| POST | `/documents/text` | index raw text: `{"filename": "notes.md", "text": "..."}` |
+| GET | `/documents` | list indexed documents with chunk counts |
+| DELETE | `/documents/{doc_id}` | remove a document and all its chunks |
+| POST | `/search` | `{"query", "top_k": 5, "min_score": 0, "doc_id": null}` -> ranked chunks with scores |
+| POST | `/ask` | same inputs -> `{"answer", "mode", "sources": [...]}`; says "I don't have information" when nothing relevant is found |
 
-## 5. Known limits and next steps
+```bash
+curl -F "file=@docs/acme_leave_policy.md" localhost:8000/documents
+curl -X POST localhost:8000/search -H "Content-Type: application/json" \
+     -d '{"query":"How many days of annual leave?","top_k":3}'
+curl -X POST localhost:8000/ask -H "Content-Type: application/json" \
+     -d '{"query":"How many weeks of parental leave for primary caregivers?"}'
+```
+Errors: `415` unsupported file type, `422` empty/unreadable document, `404` unknown doc id, `502` Qdrant/Ollama/LLM unreachable (the message says what to start).
 
-- BM25 is lexical. Question 1 ("how long to return an item") ties between *Eligibility* and *How to request a refund*. Dense embeddings or a hybrid (BM25 + vector) with a reranker would resolve this class of problem.
-- Memory is a sliding window. Next steps: summarize older turns, and store durable user facts separately.
-- The tool router is rule-based. With an LLM, switch to native tool calling and let the model choose.
+## Full setup: real Qdrant server + real embeddings (Ollama)
+
+```bash
+docker compose up -d
+docker compose exec ollama ollama pull nomic-embed-text      # embeddings (768-dim)
+docker compose exec ollama ollama pull llama3.2              # optional chat model for /ask
+
+cd python
+QDRANT_URL=http://localhost:6333 QDRANT_COLLECTION=documents_ollama \
+EMBEDDING_PROVIDER=ollama LLM_PROVIDER=ollama \
+uvicorn app.main:create_app --factory --port 8000
+```
+Dashboard to see your points: http://localhost:6333/dashboard. Use a **new collection name** whenever you change the embedding model (vector sizes differ; the API tells you if you forget).
+`LLM_PROVIDER=anthropic` + `ANTHROPIC_API_KEY` uses Claude for the answer step (Python API).
+
+## Google Colab
+Upload `notebook/fde_day7_rag_ingestion.ipynb` at colab.research.google.com and choose Runtime > Run all. It is self-contained: it writes the app and sample documents, ingests them into in-memory Qdrant, searches, answers, starts the FastAPI server inside Colab and calls it over HTTP, and has experiments on chunk size and an optional Claude cell.
+
+## C#
+See `csharp/README.md`. It needs the .NET 8 SDK and a running Qdrant (`docker compose up -d qdrant`), then `dotnet run` and `python python/scripts/ingest_samples.py http://localhost:5000`.
+
+## Known limitations (read this before judging the answers)
+
+- **The default embedder is a stand-in.** `HashEmbedder` matches shared *words*, not *meaning*, so the whole project runs anywhere with zero setup. It is good enough for the demo questions but fails on paraphrases. In `sample_outputs.txt` the question "How many days until passwords expire?" retrieves the sick-leave chunk, while the PDF says passwords expire every 180 days. Switching to `EMBEDDING_PROVIDER=ollama` is the real fix, and a good experiment for today: run the same questions both ways.
+- PDFs carry no heading markup, so PDF chunks have no `heading` field (the heading text stays inside the chunk). Scanned PDFs have no text layer and are rejected with a 422 (they need OCR).
+- Retrieval is dense-only. Production systems usually add hybrid search (BM25 + vectors) and a reranker, and handle auth, upload limits and background ingestion for large files.
+- The C# code was **not compiled or run** in the environment where this project was prepared (no .NET SDK was available). It mirrors the tested Python code and was reviewed against the Qdrant and ASP.NET APIs, but expect to fix a small compile error or two on first build.
