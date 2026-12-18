@@ -1,0 +1,242 @@
+[
+ {
+  "id": "d00",
+  "topic": "tech",
+  "text": "Apple unveiled its latest iPhone with a faster chip and a brighter display at its annual keynote."
+ },
+ {
+  "id": "d01",
+  "topic": "tech",
+  "text": "Apple's stock climbed 3% after quarterly earnings topped analyst forecasts on strong services revenue."
+ },
+ {
+  "id": "d02",
+  "topic": "tech",
+  "text": "Microsoft announced new Copilot features for Windows and Office aimed at automating routine work."
+ },
+ {
+  "id": "d03",
+  "topic": "tech",
+  "text": "The startup raised a Series B to build chips that speed up neural network training."
+ },
+ {
+  "id": "d04",
+  "topic": "tech",
+  "text": "Google released an update to its search engine that uses large language models to summarize results."
+ },
+ {
+  "id": "d05",
+  "topic": "tech",
+  "text": "Tesla's software update adds improved driver assistance and a redesigned touchscreen interface."
+ },
+ {
+  "id": "d06",
+  "topic": "food",
+  "text": "Granny Smith apples are tart and crisp, which makes them ideal for baking a pie."
+ },
+ {
+  "id": "d07",
+  "topic": "food",
+  "text": "The orchard picks its apples by hand every autumn, then stores them in cool cellars."
+ },
+ {
+  "id": "d08",
+  "topic": "food",
+  "text": "Simmer the tomatoes with garlic and basil for twenty minutes to make a simple pasta sauce."
+ },
+ {
+  "id": "d09",
+  "topic": "food",
+  "text": "Sourdough bread needs a long fermentation, a hot oven and a bit of patience to develop its crust."
+ },
+ {
+  "id": "d10",
+  "topic": "food",
+  "text": "A ripe mango should give slightly when squeezed and smell sweet near the stem."
+ },
+ {
+  "id": "d11",
+  "topic": "food",
+  "text": "Roast the vegetables at high heat with olive oil until the edges caramelize."
+ },
+ {
+  "id": "d12",
+  "topic": "health",
+  "text": "Eating more oats, beans and nuts can help bring down high cholesterol levels."
+ },
+ {
+  "id": "d13",
+  "topic": "health",
+  "text": "Adults should aim for seven to nine hours of sleep to support memory and mood."
+ },
+ {
+  "id": "d14",
+  "topic": "health",
+  "text": "Regular brisk walking strengthens the heart and reduces the risk of diabetes."
+ },
+ {
+  "id": "d15",
+  "topic": "health",
+  "text": "Stretching after a workout reduces muscle soreness and improves flexibility."
+ },
+ {
+  "id": "d16",
+  "topic": "health",
+  "text": "Drinking enough water throughout the day helps with concentration and digestion."
+ },
+ {
+  "id": "d17",
+  "topic": "health",
+  "text": "Mindfulness meditation can lower stress and ease anxiety over several weeks."
+ },
+ {
+  "id": "d18",
+  "topic": "finance",
+  "text": "Diversifying across stocks, bonds and cash reduces the damage when markets fall sharply."
+ },
+ {
+  "id": "d19",
+  "topic": "finance",
+  "text": "A high yield savings account pays more interest than a standard checking account."
+ },
+ {
+  "id": "d20",
+  "topic": "finance",
+  "text": "Central banks raised interest rates to bring inflation back toward its target."
+ },
+ {
+  "id": "d21",
+  "topic": "finance",
+  "text": "Index funds track a market benchmark and charge much lower fees than actively managed funds."
+ },
+ {
+  "id": "d22",
+  "topic": "finance",
+  "text": "Create a monthly budget by listing income, fixed bills and discretionary spending."
+ },
+ {
+  "id": "d23",
+  "topic": "finance",
+  "text": "Paying off credit card balances in full each month avoids costly interest charges."
+ },
+ {
+  "id": "d24",
+  "topic": "travel",
+  "text": "Staying in hostels and taking overnight trains lets backpackers cross Europe on a tight budget."
+ },
+ {
+  "id": "d25",
+  "topic": "travel",
+  "text": "Book flights midweek and compare several airlines to find the cheapest fares."
+ },
+ {
+  "id": "d26",
+  "topic": "travel",
+  "text": "Kyoto is most beautiful in early April when the cherry blossoms are in bloom."
+ },
+ {
+  "id": "d27",
+  "topic": "travel",
+  "text": "Pack light with a carry-on bag to avoid checked baggage fees and lost luggage."
+ },
+ {
+  "id": "d28",
+  "topic": "travel",
+  "text": "The Amalfi Coast offers dramatic cliffs, lemon groves and small fishing villages."
+ },
+ {
+  "id": "d29",
+  "topic": "travel",
+  "text": "Travel insurance can cover medical emergencies and cancelled trips abroad."
+ },
+ {
+  "id": "d30",
+  "topic": "sports",
+  "text": "The striker scored twice in the second half to win the championship match."
+ },
+ {
+  "id": "d31",
+  "topic": "sports",
+  "text": "She broke the national record in the marathon with a time of two hours and nineteen minutes."
+ },
+ {
+  "id": "d32",
+  "topic": "sports",
+  "text": "The basketball team rallied from fifteen points down to win in overtime."
+ },
+ {
+  "id": "d33",
+  "topic": "sports",
+  "text": "Cricket fans packed the stadium to watch the final over of the tournament."
+ },
+ {
+  "id": "d34",
+  "topic": "sports",
+  "text": "Swimmers train in the pool six mornings a week to improve their stroke efficiency."
+ },
+ {
+  "id": "d35",
+  "topic": "sports",
+  "text": "The tennis star saved three match points before winning the five-set final."
+ },
+ {
+  "id": "d36",
+  "topic": "pets",
+  "text": "If your dog keeps scratching, check for fleas, dry skin or a food allergy."
+ },
+ {
+  "id": "d37",
+  "topic": "pets",
+  "text": "Cats need scratching posts, fresh water and a quiet place to sleep."
+ },
+ {
+  "id": "d38",
+  "topic": "pets",
+  "text": "Puppies should begin basic obedience training around eight weeks of age."
+ },
+ {
+  "id": "d39",
+  "topic": "pets",
+  "text": "Regular vaccinations protect pets from rabies and other dangerous diseases."
+ },
+ {
+  "id": "d40",
+  "topic": "pets",
+  "text": "A goldfish tank needs a filter and weekly partial water changes to stay healthy."
+ },
+ {
+  "id": "d41",
+  "topic": "pets",
+  "text": "Adopting a rescue animal from a shelter gives a homeless pet a second chance."
+ },
+ {
+  "id": "d42",
+  "topic": "programming",
+  "text": "Python list comprehensions provide a concise way to build lists from existing iterables."
+ },
+ {
+  "id": "d43",
+  "topic": "programming",
+  "text": "Version control with Git lets teams branch, merge and review code changes safely."
+ },
+ {
+  "id": "d44",
+  "topic": "programming",
+  "text": "A SQL index speeds up queries by avoiding full table scans."
+ },
+ {
+  "id": "d45",
+  "topic": "programming",
+  "text": "Unit tests catch regressions early and make refactoring less risky."
+ },
+ {
+  "id": "d46",
+  "topic": "programming",
+  "text": "Docker containers package an application with its dependencies so it runs the same everywhere."
+ },
+ {
+  "id": "d47",
+  "topic": "programming",
+  "text": "REST APIs expose resources over HTTP using verbs such as GET, POST and DELETE."
+ }
+]

@@ -1,0 +1,17 @@
+# 04_faiss_benchmark.py default run (100,000 synthetic vectors x 384 dims). Timings are from a small cloud sandbox CPU; yours will differ.
+Generating 100,000 vectors x 384 dims (synthetic, 100 clusters)...
+
+index             setting         build (s)  ms/query  recall@10  size (MB)  speedup
+Flat (exact)      -                     0.2     12.02      1.000        154     1.0x
+HNSW M=32         efSearch=16          23.5      0.17      0.807        181    69.0x
+HNSW M=32         efSearch=64                    0.29      0.991        181    41.5x
+HNSW M=32         efSearch=256                   0.59      1.000        181    20.4x
+IVF nlist=316     nprobe=1              3.9      0.10      0.563        155   125.4x
+IVF nlist=316     nprobe=8                       0.33      1.000        155    35.9x
+IVF nlist=316     nprobe=32                      1.07      1.000        155    11.2x
+
+How to read this
+  * Flat checks every vector: perfect recall, but query time grows linearly with the collection size.
+  * HNSW and IVF skip most vectors. The 'setting' column is the accuracy/speed knob: raise it and recall goes up, speed goes down.
+  * HNSW is typically the fastest at high recall but uses more memory (graph links); IVF is lighter but needs a training pass.
+  * Pick the cheapest setting that reaches the recall your application needs; below ~100k vectors, Flat is usually fine.
