@@ -1,29 +1,27 @@
-🚀 Day 9/30 – RAG Pipeline (Retrieval-Augmented Generation)
+🚀 Day 10/30 – RAG Quality & Evaluation
  
-Over the last few days, we've explored LLMs, structured outputs, and context engineering. Today's focus is on RAG Pipelines, the foundation for building AI applications that can answer questions using enterprise knowledge while providing reliable source references. 📚
+Over the last few days, we've built RAG pipelines and learned how to retrieve and ground responses. Today's focus is on measuring and improving RAG quality to ensure that retrieval is accurate, answers are faithful to the source, and the system consistently delivers reliable results. 🎯
  
 📊 Key Concepts
- 
-🔹 Retriever: Fetches the most relevant information from a knowledge base or vector database.
-🔹 Context Assembly: Combines retrieved information with the user query to create an enriched prompt.
-🔹 Grounded Responses: Ensures answers are based on actual retrieved content rather than model assumptions.
-🔹 Source References: Provides citations and references to improve trust and traceability.
-🔹 Semantic Search: Finds relevant content based on meaning rather than exact keyword matches.
-🔹 Hallucination Reduction: Uses external knowledge sources to improve accuracy and relevance.
+🔹 Retrieval Precision: Measures how many retrieved documents are actually relevant to the user's question.
+🔹 Context Recall: Evaluates whether the retrieval system is finding all the important information needed to answer a query.
+🔹 Answer Faithfulness: Ensures responses are grounded in the retrieved context and do not introduce unsupported information.
+🔹 Relevancy: Verifies that the generated answer directly addresses the user's question.
+🔹 Golden Datasets: A curated set of benchmark questions and expected answers used to evaluate RAG performance consistently.
+🔹 Continuous Evaluation: Regular testing helps identify gaps and improve retrieval and generation quality over time.
  
 💻 Hands-on Task
-Build a question-answering endpoint that retrieves relevant documents, assembles context, and generates grounded responses with source references.
+Create 15–20 golden questions based on your knowledge source and evaluate the retrieval and answer quality manually or using evaluation metrics such as Precision, Recall, Relevancy, and Faithfulness.
  
 ✅ Deliverables
-• RAG API / Endpoint
-• Retrieved context samples
-• Source-grounded Q&A examples
-• Demonstration of source references in responses
+• Golden question dataset (15–20 questions)
+• Expected answers / source references
+• Evaluation results and observations
+• Recommendations for improving retrieval quality
  
-🎥 Learning Focus: Retriever, Context Assembly, and Grounded Generation
+🎥 Watch: RAG Evaluation Metrics Explained: Context Precision, Recall, Relevancy & Faithfulness
+👨‍🏫 Instructor: Shrijayan
+⏱️ Duration: 20.4 mins (Optional deep-dive version available: 66 mins)
+💡 Key Takeaway: Building a RAG application is only half the journey. The real value comes from systematically measuring retrieval and answer quality to ensure responses remain accurate, relevant, and trustworthy.
  
-💡 Key Takeaway: A powerful AI application is not just about generating answers. It's about retrieving the right information, grounding responses in trusted sources, and providing evidence that users can verify.
- 
-🌟 Day 9/30 Completed! We have now completed 30% of the AI Engineer (FDE) learning journey, with 21 learning days remaining. Keep building, keep experimenting, and remember that every hands-on exercise brings you closer to becoming a production-ready AI Engineer. 🚀💪
- 
-Learning URL: https://www.youtube.com/watch?v=PtsbjTuwcu4
+Learning URL: https://www.youtube.com/watch?v=bB56BaQIBm4
