@@ -1,34 +1,29 @@
-🚀 Day 8/31 – Vector embeddings, Search, FAISS
+🚀 Day 9/30 – RAG Pipeline (Retrieval-Augmented Generation)
  
-📚 Learning Objectives
-In this video, we dive deep into Semantic Search and Vector Embeddings — the core concepts powering modern AI search engines, chatbots, and RAG (Retrieval-Augmented Generation) systems.
+Over the last few days, we've explored LLMs, structured outputs, and context engineering. Today's focus is on RAG Pipelines, the foundation for building AI applications that can answer questions using enterprise knowledge while providing reliable source references. 📚
  
-🔍 What You’ll Learn:
-		What Semantic Search is and how it differs from keyword search
-		How AI understands context and meaning using vector embeddings
-		Real-world example: understanding “Apple” — the fruit vs. the company 🍎💻
-		How embeddings convert text, images, and audio into numerical vectors
-		How to build your own vector search system using Python, FAISS, and Sentence Transformers
-		Step-by-step breakdown of vector embedding creation, storage, and querying
-		Popular vector databases: FAISS, Chroma, Pinecone
+📊 Key Concepts
  
-📎 Learning Resources
-📄 Reference Material
-       Lexical vs. Semantic vs. Vector Search_ Which One Delivers the Best Results.pdf
-       Semantic Search vs Vector Search Explained Clearly.pdf
-      Implementing Vector Search - A Step-by-Step Tutorial Python.pdf
+🔹 Retriever: Fetches the most relevant information from a knowledge base or vector database.
+🔹 Context Assembly: Combines retrieved information with the user query to create an enriched prompt.
+🔹 Grounded Responses: Ensures answers are based on actual retrieved content rather than model assumptions.
+🔹 Source References: Provides citations and references to improve trust and traceability.
+🔹 Semantic Search: Finds relevant content based on meaning rather than exact keyword matches.
+🔹 Hallucination Reduction: Uses external knowledge sources to improve accuracy and relevance.
  
-🌐 Learning Videos
-Semantic Search and Vector Embeddings Explained with Python FAISS Chroma Sentence Transformers.mp4
- 
-💻 Hands-on Exercise
-Implementing the vector embeddings and search in Python
+💻 Hands-on Task
+Build a question-answering endpoint that retrieves relevant documents, assembles context, and generates grounded responses with source references.
  
 ✅ Deliverables
-Vector Embeddings and Search
-FAISS, Chroma, PineCone
+• RAG API / Endpoint
+• Retrieved context samples
+• Source-grounded Q&A examples
+• Demonstration of source references in responses
  
-🧠 Tech Stack
-Python | Sentence Transformers | FAISS | Chroma | Vector Databases
+🎥 Learning Focus: Retriever, Context Assembly, and Grounded Generation
  
-💡 Whether you’re a beginner exploring AI search or a developer building a RAG pipeline, this tutorial will help you understand how semantic relationships and vector spaces work in practice.
+💡 Key Takeaway: A powerful AI application is not just about generating answers. It's about retrieving the right information, grounding responses in trusted sources, and providing evidence that users can verify.
+ 
+🌟 Day 9/30 Completed! We have now completed 30% of the AI Engineer (FDE) learning journey, with 21 learning days remaining. Keep building, keep experimenting, and remember that every hands-on exercise brings you closer to becoming a production-ready AI Engineer. 🚀💪
+ 
+Learning URL: https://www.youtube.com/watch?v=PtsbjTuwcu4

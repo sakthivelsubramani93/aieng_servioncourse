@@ -1,0 +1,142 @@
+[
+ {
+  "id": "q01",
+  "question": "How many days of annual leave do full-time employees get?",
+  "answerable": true,
+  "expected_files": [
+   "employee_handbook.md"
+  ],
+  "must_contain": [
+   "25"
+  ]
+ },
+ {
+  "id": "q02",
+  "question": "How many days a week can I work remotely?",
+  "answerable": true,
+  "expected_files": [
+   "employee_handbook.md"
+  ],
+  "must_contain": [
+   "3 days"
+  ]
+ },
+ {
+  "id": "q03",
+  "question": "How long must my password be?",
+  "answerable": true,
+  "expected_files": [
+   "it_security_policy.md"
+  ],
+  "must_contain": [
+   "14 characters"
+  ]
+ },
+ {
+  "id": "q04",
+  "question": "Who has to approve an expense above 500 USD?",
+  "answerable": true,
+  "expected_files": [
+   "expense_policy.md"
+  ],
+  "must_contain": [
+   "department head"
+  ]
+ },
+ {
+  "id": "q05",
+  "question": "What is the daily meal allowance when travelling?",
+  "answerable": true,
+  "expected_files": [
+   "expense_policy.md"
+  ],
+  "must_contain": [
+   "60 USD"
+  ]
+ },
+ {
+  "id": "q06",
+  "question": "What is the API rate limit on the Pro plan?",
+  "answerable": true,
+  "expected_files": [
+   "product_faq.md"
+  ],
+  "must_contain": [
+   "1,000 requests per minute"
+  ]
+ },
+ {
+  "id": "q07",
+  "question": "How quickly must the on-call engineer acknowledge a Severity 1 page?",
+  "answerable": true,
+  "expected_files": [
+   "incident_runbook.md"
+  ],
+  "must_contain": [
+   "5 minutes"
+  ]
+ },
+ {
+  "id": "q08",
+  "question": "How long is customer data kept after a contract ends?",
+  "answerable": true,
+  "expected_files": [
+   "customer_data_handling.pdf"
+  ],
+  "expected_pages": [
+   2
+  ],
+  "must_contain": [
+   "90 days"
+  ]
+ },
+ {
+  "id": "q09",
+  "question": "Within how many hours must affected customers be told about a confirmed data breach?",
+  "answerable": true,
+  "expected_files": [
+   "customer_data_handling.pdf"
+  ],
+  "expected_pages": [
+   3
+  ],
+  "must_contain": [
+   "72 hours"
+  ]
+ },
+ {
+  "id": "q10",
+  "question": "What equipment do new hires receive?",
+  "answerable": true,
+  "expected_files": [
+   "onboarding_guide.md"
+  ],
+  "must_contain": [
+   "laptop"
+  ]
+ },
+ {
+  "id": "n01",
+  "question": "What is the company policy on bringing pets to the office?",
+  "answerable": false,
+  "kind": "clear negative"
+ },
+ {
+  "id": "n02",
+  "question": "What is the capital of France?",
+  "answerable": false,
+  "kind": "clear negative"
+ },
+ {
+  "id": "n03",
+  "question": "How much does the CEO earn?",
+  "answerable": false,
+  "kind": "clear negative"
+ },
+ {
+  "id": "n04",
+  "question": "Does the Enterprise plan include on-premise deployment?",
+  "answerable": false,
+  "kind": "hard negative: the topic IS in the documents, this specific fact is not"
+ }
+]

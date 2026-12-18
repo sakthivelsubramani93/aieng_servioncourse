@@ -1,0 +1,298 @@
+
+=== GET /health
+{
+  "status": "ok",
+  "embedder": "hash",
+  "llm": "extractive",
+  "documents": 8,
+  "chunks": 37
+}
+
+=== GET /sources (first 2)
+{
+  "documents": [
+    {
+      "doc_id": "doc_7b5e748704",
+      "filename": "customer_data_handling.pdf",
+      "title": "Customer Data Handling Standard",
+      "chunks": 6,
+      "pages": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "doc_id": "doc_821c13dbc6",
+      "filename": "employee_handbook.md",
+      "title": "Northwind Systems Employee Handbook",
+      "chunks": 6,
+      "pages": []
+    }
+  ]
+}
+
+=== POST /retrieve  (retrieval only: no LLM, shows the scores)
+{
+  "query": "annual leave days",
+  "mode": "hybrid",
+  "took_ms": 0.6,
+  "any_relevant": true,
+  "results": [
+    {
+      "rank": 1,
+      "chunk_id": "doc_821c13dbc6-002",
+      "file": "employee_handbook.md",
+      "title": "Northwind Systems Employee Handbook",
+      "section": "Annual leave",
+      "page": null,
+      "relevant": true,
+      "scores": {
+        "vector": 0.471,
+        "keyword": 7.02,
+        "fused": 0.0328,
+        "coverage": 1.0
+      },
+      "text": "Full-time employees receive 25 days of paid annual leave per calendar year, plus public holidays. Up to 5 unused days can be carried over to the next year and must be used by 31 March. Leave requests should be submitted at least 2 weeks in advance in the HR portal."
+    },
+    {
+      "rank": 2,
+      "chunk_id": "doc_821c13dbc6-003",
+      "file": "employee_handbook.md",
+      "title": "Northwind Systems Employee Handbook",
+      "section": "Sick leave",
+      "page": null,
+      "relevant": true,
+      "scores": {
+        "vector": 0.25,
+        "keyword": 3.66,
+        "fused": 0.032,
+        "coverage": 0.49
+      },
+      "text": "Employees receive 10 paid sick days per year. A medical certificate is required for absences longer than 3 consecutive days. Sick leave does not carry over to the next year."
+    }
+  ]
+}
+
+=== POST /ask  (answer + citations + grounding check)
+{
+  "question": "How long is customer data kept after a contract ends?",
+  "answer": "After a contract ends, customer data is retained for 90 days so that the customer can export it, and is then permanently deleted [1].",
+  "answerable": true,
+  "citations": [
+    {
+      "ref": 1,
+      "cited_in_answer": true,
+      "chunk_id": "doc_7b5e748704-002",
+      "file": "customer_data_handling.pdf",
+      "title": "Customer Data Handling Standard",
+      "section": "Retention and deletion",
+      "page": 2,
+      "scores": {
+        "vector": 0.423,
+        "keyword": 10.87,
+        "fused": 0.0328
+      },
+      "evidence": "After a contract ends, customer data is retained for 90 days so that the customer can export it, and is then permanently deleted.",
+      "snippet": "After a contract ends, customer data is retained for 90 days so that the customer can export it, and is then permanently deleted. Backups containing the data are purged within a further 35 days. Deletion requests from customers are completed within 30 days."
+    },
+    {
+      "ref": 2,
+      "cited_in_answer": false,
+      "chunk_id": "doc_7b5e748704-004",
+      "file": "customer_data_handling.pdf",
+      "title": "Customer Data Handling Standard",
+      "section": "Breach notification",
+      "page": 3,
+      "scores": {
+        "vector": 0.259,
+        "keyword": 4.81,
+        "fused": 0.032
+      },
+      "evidence": null,
+      "snippet": "Affected customers must be notified of a confirmed personal data breach without undue delay and no later than 72 hours after discovery. The notification describes the nature of the breach, the data affected and the mitigation steps taken. Regulators are notified where required by law."
+    }
+  ],
+  "grounding": {
+    "refused": false,
+    "citations_used": [
+      1
+    ],
+    "invalid_citations": [],
+    "uncited_sentences": [],
+    "unsupported_sentences": [],
+    "supported_ratio": 1.0,
+    "passed": true
+  },
+  "retrieval": {
+    "mode": "hybrid",
+    "retrieved": 4,
+    "used_in_context": 2,
+    "gate_passed": true,
+    "dropped": [
+      {
+        "chunk_id": "doc_1378d7ece3-003",
+        "reason": "below relevance gate"
+      },
+      {
+        "chunk_id": "doc_7b5e748704-000",
+        "reason": "below relevance gate"
+      }
+    ],
+    "best_vector_score": 0.423
+  },
+  "provider": {
+    "name": "extractive",
+    "model": null,
+    "usage": {}
+  },
+  "timings_ms": {
+    "retrieve": 0.4,
+    "assemble": 0.1,
+    "generate_and_check": 0.2,
+    "total": 0.7
+  }
+}
+
+=== GET /chunks/doc_7b5e748704-002  (the user clicks a citation and reads the full source passage)
+{
+  "chunk_id": "doc_7b5e748704-002",
+  "doc_id": "doc_7b5e748704",
+  "filename": "customer_data_handling.pdf",
+  "title": "Customer Data Handling Standard",
+  "section": "Retention and deletion",
+  "page": 2,
+  "position": 2,
+  "text": "After a contract ends, customer data is retained for 90 days so that the customer can export it, and is then permanently deleted. Backups containing the data are purged within a further 35 days. Deletion requests from customers are completed within 30 days.",
+  "previous_chunk_id": "doc_7b5e748704-001",
+  "next_chunk_id": "doc_7b5e748704-003"
+}
+
+=== POST /ask  (nothing relevant -> refuses, no LLM call)
+{
+  "question": "What is the capital of France?",
+  "answer": "I can't find this in the provided documents.",
+  "answerable": false,
+  "citations": [],
+  "grounding": {
+    "refused": true,
+    "passed": true,
+    "citations_used": [],
+    "invalid_citations": [],
+    "uncited_sentences": [],
+    "unsupported_sentences": [],
+    "supported_ratio": null
+  },
+  "retrieval": {
+    "mode": "hybrid",
+    "retrieved": 4,
+    "used_in_context": 0,
+    "gate_passed": false,
+    "dropped": [
+      {
+        "chunk_id": "doc_c652d0e6b9-003",
+        "reason": "below relevance gate"
+      },
+      {
+        "chunk_id": "doc_34528b0c77-004",
+        "reason": "below relevance gate"
+      },
+      {
+        "chunk_id": "doc_c5267f54e9-003",
+        "reason": "below relevance gate"
+      },
+      {
+        "chunk_id": "doc_7b5e748704-003",
+        "reason": "below relevance gate"
+      }
+    ],
+    "b
+  ...(truncated)
+
+=== POST /ingest  (add a new document at runtime)
+{
+  "doc_id": "doc_4bb66f0d86",
+  "filename": "pet_policy.md",
+  "chunks": 1,
+  "pages": []
+}
+
+=== POST /ask  (now answerable, with the new source)
+{
+  "question": "Can I bring my dog to the office on Fridays?",
+  "answer": "Well-behaved dogs are welcome in the office on Fridays [1].",
+  "answerable": true,
+  "citations": [
+    {
+      "ref": 1,
+      "cited_in_answer": true,
+      "chunk_id": "doc_4bb66f0d86-000",
+      "file": "pet_policy.md",
+      "title": "Pet Policy",
+      "section": "Dogs in the office",
+      "page": null,
+      "scores": {
+        "vector": 0.428,
+        "keyword": 11.89,
+        "fused": 0.0328
+      },
+      "evidence": "Well-behaved dogs are welcome in the office on Fridays.",
+      "snippet": "Well-behaved dogs are welcome in the office on Fridays. Owners must register the dog with facilities."
+    }
+  ],
+  "grounding": {
+    "refused": false,
+    "citations_used": [
+      1
+    ],
+    "invalid_citations": [],
+    "uncited_sentences": [],
+    "unsupported_sentences": [],
+    "supported_ratio": 1.0,
+    "passed": true
+  },
+  "retrieval": {
+    "mode": "hybrid",
+    "retrieved": 4,
+    "used_in_context": 1,
+    "gate_passed": true,
+    "dropped": [
+      {
+        "chunk_id": "doc_821c13dbc6-001",
+        "reason": "below relevance gate"
+      },
+      {
+        "chunk_id": "doc_4a5f8ca4e2-001",
+        "reason": "below relevance gate"
+      },
+      {
+        "chunk_id": "doc_7b5e748704-000",
+        "reason": "below relevance gate"
+      }
+    ],
+    "best_vector_score": 0.428
+  },
+  "provider": {
+    "name": "extractive",
+    "model": null,
+    "usage": {}
+  },
+  "timings_ms": {
+    "retrieve": 0.3,
+    "assemble": 0.0,
+    "generate_and_check": 0.1,
+    "total": 0.5
+  }
+}
+
+=== POST /ask with debug=true (first 600 chars of the prompt)
+{
+  "user_prompt": "<sources>\n<source id=\"1\" file=\"onboarding_guide.md\" section=\"Equipment\">\nNew hires receive a laptop, a security key, a headset and a monitor stipend of 250 USD. Additional equipment requests go through the IT portal.\n</source>\n</sources>\n\nQuestion: What equipment do new hires receive?"
+}
+
+=== Errors are explicit
+{
+  "too short": 422,
+  "bad file type": 415,
+  "unknown chunk": 404
+}

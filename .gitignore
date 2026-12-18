@@ -1,4 +1,3 @@
-.cache/
-outputs/
+.index/
 __pycache__/
 .venv/
