@@ -16,3 +16,9 @@ Rules:
 def build_messages(question: str, sources_block: str) -> tuple[str, str]:
     """Returns (system, user). The question comes AFTER the sources so it is the last thing the model reads."""
     return SYSTEM_PROMPT, f"{sources_block}\n\nQuestion: {question.strip()}"
+
+
+# Added on the retry after the grounding checker rejected a first answer.
+STRICT_SUFFIX = ("\n\nYour previous answer contained statements the sources do not support. Answer again using ONLY sentences that "
+                 "copy or minimally rephrase the sources, keep every number exactly, cite each sentence, and drop anything you "
+                 f"cannot cite. If nothing in the sources answers the question, reply exactly: \"{REFUSAL}\"")

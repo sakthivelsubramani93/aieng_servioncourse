@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 import httpx
 
-from .prompts import REFUSAL, build_messages
+from .prompts import REFUSAL, STRICT_SUFFIX, build_messages
 from .textutil import content_tokens, sentences
 
 
@@ -37,10 +37,17 @@ class Generator:
     def provider(self) -> str:
         return self.s.resolved_llm
 
-    def generate(self, question: str, pack) -> Generation:
+    def extractive(self, question: str, pack, provider: str = "extractive", hint: str | None = None) -> Generation:
+        """Offline, grounded-by-construction answer; also the safety net used by the pipeline's fallbacks.
+        `hint` is the widened search query: sentences are chosen with it, so vocabulary the glossary added can match."""
+        return Generation(self._extractive(question, pack, hint), provider)
+
+    def generate(self, question: str, pack, strict: bool = False, hint: str | None = None) -> Generation:
         if self.provider == "extractive":
-            return Generation(self._extractive(question, pack), "extractive")
+            return self.extractive(question, pack, hint=hint)
         system, user = build_messages(question, pack.to_prompt_block())
+        if strict:                                           # second attempt after a failed grounding check
+            system += STRICT_SUFFIX
         if self.provider == "anthropic":
             return self._anthropic(system, user)
         if self.provider == "ollama":
@@ -82,9 +89,10 @@ class Generator:
 
     # ------------------------------------------------------------------------------------------------------------
     @staticmethod
-    def _extractive(question: str, pack) -> str:
-        q = set(content_tokens(question))
-        need = max(1, math.ceil(0.34 * len(q)))
+    def _extractive(question: str, pack, hint: str | None = None) -> str:
+        own = set(content_tokens(question))
+        q = own | set(content_tokens(hint or ""))               # glossary terms can match, but the bar stays tied to the real question
+        need = max(1, math.ceil(0.34 * len(own)))
         cands = []
         for it in pack.items:
             for s in sentences(it.chunk.text):

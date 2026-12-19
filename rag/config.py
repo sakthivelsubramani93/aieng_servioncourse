@@ -28,6 +28,8 @@ class Settings:
     min_coverage: float           # relevance gate: share of (idf-weighted) query terms found in the chunk
     chunk_size: int
     chunk_overlap: int
+    chunk_strategy: str           # "heading" | "recursive" | "fixed" | "semantic"
+    fallbacks: bool               # query-expansion and extractive fallbacks on/off
 
     @property
     def resolved_llm(self) -> str:
@@ -56,5 +58,7 @@ def get_settings(**overrides) -> Settings:
         min_coverage=float(e("MIN_COVERAGE", "0.6")),
         chunk_size=int(e("CHUNK_SIZE", "700")),
         chunk_overlap=int(e("CHUNK_OVERLAP", "80")),
+        chunk_strategy=e("CHUNK_STRATEGY", "heading").lower(),
+        fallbacks=e("FALLBACKS", "1").lower() not in ("0", "false", "no", "off"),
     )
     return replace(s, **overrides) if overrides else s

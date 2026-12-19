@@ -13,7 +13,8 @@ squash = lambda s: re.sub(r"\s+", " ", s).strip().lower()
 
 
 def main() -> int:
-    data = json.loads((ROOT / "golden" / "golden_dataset.json").read_text())
+    path = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "golden" / "golden_v2.json")
+    data = json.loads(open(path).read())
     kb = get_settings().kb_dir
     pages: dict[str, list] = {}
     problems, ids = [], set()
@@ -44,7 +45,7 @@ def main() -> int:
     print(f"{n} questions ({answerable} answerable, {n - answerable} unanswerable)")
     for p in problems:
         print("PROBLEM:", p)
-    print("golden set OK" if not problems and 15 <= n <= 20 else "golden set has problems" if problems else f"warning: {n} questions is outside 15-20")
+    print("golden set OK" if not problems and n >= 15 else "golden set has problems" if problems else f"warning: only {n} questions")
     return 1 if problems else 0
 
 

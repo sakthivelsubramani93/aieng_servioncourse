@@ -1,63 +1,68 @@
-# Day 10 - RAG Quality & Evaluation
+# Day 11 - RAG hardening and production readiness (RAG v1)
 
-Measure whether a RAG system retrieves the right evidence and answers faithfully, using a **golden dataset**, the standard metrics (precision, recall, faithfulness, relevancy), a per-question **failure diagnosis**, **experiments** that change one setting at a time, and a **manual review sheet**. It evaluates the Day 9 pipeline (`rag/`, copied unchanged).
+The Day 9 pipeline and Day 10 evaluation kit, hardened: **four chunking strategies compared on the same knowledge base**, **metadata filters**, a **layered no-answer path with reason codes**, **fallbacks**, and **source references shown with every answer** (API field, CLI and a small web page).
 
 ## Deliverables map
 | Deliverable | Where |
 |---|---|
-| Golden question dataset (15-20) | `golden/golden_dataset.json`: **19 questions** (15 answerable, 4 unanswerable) in 7 types |
-| Expected answers / source references | same file: `expected_answer`, `key_facts`, and `gold_evidence` (file, page, verbatim quote). `scripts/validate_golden.py` checks every quote exists |
-| Evaluation results and observations | `sample_outputs/eval_report.md` (+ `.json`, `.csv` review sheet), `sample_outputs/experiments.md`, `sample_outputs/metric_sanity_check.md`, **`FINDINGS.md`** |
-| Recommendations for improving retrieval | `FINDINGS.md` (ordered, each tied to evidence) |
+| RAG v1 implementation | `rag/` (`VERSION = "1.0"`): `pipeline.py` (flow), `chunking.py` (strategies), `index.py` (metadata + filters), `hardening.py`, `display.py`, `api.py`, `ui.py` |
+| Chunking strategy comparison | `scripts/compare_chunking.py` -> `sample_outputs/chunking_comparison.md`, `chunk_examples.md` |
+| No-answer / refusal behaviour | `rag/pipeline.py` + `rag/hardening.py`; `sample_outputs/hardening_report.md` (section C probes) |
+| Source attribution in responses | `sample_outputs/source_attribution_examples.md`, `ui_answered.png`, `ui_no_answer.png` |
+| Benchmark notes and observations | **`BENCHMARK_NOTES.md`** |
 
 ## Quick start
 ```bash
-./run_eval.sh              # Windows: run_eval.bat   (creates a venv, installs, runs everything into ./results)
-# or by hand:
-python scripts/validate_golden.py
-python scripts/run_eval.py                       # add --mode vector|keyword|hybrid  --top-k 3  --judge
-python scripts/run_experiments.py                # sweeps: mode, top_k, chunk size, gate thresholds
-python scripts/metric_sanity_check.py            # checks that the metrics notice bad answers
-python tests/test_evalkit.py                     # 12 offline tests
+./run_api.sh                 # Windows: run_api.bat  -> web page http://localhost:8000 , docs /docs
+python scripts/ask.py "How long is customer data kept?" --filter doc_type=standard
+python scripts/compare_chunking.py        # or ./run_benchmarks.sh
+python scripts/eval_hardening.py
+python tests/test_hardening.py && python tests/test_evalkit.py      # 20 + 12 offline tests
 ```
-Or open `notebook/fde_day10_rag_evaluation.ipynb` in Google Colab and Run all. Offline mode: `EMBEDDER=hash` (no downloads). Real run: default `sbert`, plus `ANTHROPIC_API_KEY` for Claude answers and `--judge`.
+Colab: `notebook/fde_day11_rag_hardening.ipynb`. Offline: `EMBEDDER=hash`. Real run: default `sbert`, plus `ANTHROPIC_API_KEY` for Claude answers.
 
-## The metrics (all defined in `evalkit/metrics.py`)
-| Metric | Definition | Question it answers |
-|---|---|---|
-| Precision@k | relevant chunks / chunks retrieved | is the retrieved context clean? |
-| Context recall | gold quotes covered by retrieved chunks / all gold quotes | did we find *all* the needed evidence? |
-| Context precision | mean precision@i at each relevant rank | are relevant chunks ranked first? |
-| Hit rate, MRR | any relevant / 1 over first relevant rank | is the best evidence near the top? |
-| Faithfulness | answer sentences supported by the context given / all sentences | is it grounded or invented? |
-| Answer relevancy | cosine(question, answer) | does it address the question? (weak) |
-| Fact recall / correct | golden `key_facts` found in the answer | is it right? |
-| Citation precision / recall | cited chunks that are relevant; gold covered by citations | are the references trustworthy? |
-| Refusal rates | unanswerable refused; answerable wrongly refused | does it know what it does not know? |
+## What happens to a question
+```
+validate -> retrieve (hybrid + metadata filters + relevance gate)
+   nothing relevant? -> fallback 1: widen the search with kb/glossary.json and retry
+   still nothing    -> NO ANSWER (reason code, closest topics, no LLM call)
+ -> assemble numbered context -> generate
+   LLM error        -> fallback: answer straight from the sources (extractive)
+   grounding fails  -> fallback: retry once with a strict prompt -> else extractive answer
+   model says "not in sources" -> NO ANSWER (MODEL_DECLINED)
+ -> answer + status + confidence + sources (file, page, section, doc type, updated, evidence) + fallbacks used
+```
+- **No-answer reasons:** `EMPTY_QUESTION`, `FILTER_EXCLUDED_ALL`, `NOT_IN_SELECTED_SCOPE`, `NO_RELEVANT_CONTEXT`, `MODEL_DECLINED`. A UI can react to each (rephrase, widen the filter, escalate).
+- **Confidence** is explainable, not calibrated: `high` = verified answer from a chunk passing both gate signals with no fallback; `low` = a safety net or a failed check; `medium` otherwise.
+- **Filters** (`"filters"` in `/ask`): `doc_type`, `department`, `audience` (value or list), `updated_after`, `updated_before`. Metadata lives in `kb/metadata.json` or comes with `/ingest`. A misspelt key is a 422, never silently ignored.
+- **Chunking** (`CHUNK_STRATEGY`): `fixed`, `recursive`, `heading` (default), `semantic`. Changing it rebuilds the saved index automatically.
+- **Source display:** `render_markdown(result)` is the single renderer; the web page builds its DOM with `textContent` only, since answers and documents are untrusted text.
 
-A chunk counts as *relevant* if it is in the right file (and page) and holds >= 50% of a gold quote's content words; a quote counts as *recalled* if the retrieved chunks together hold >= 80% of its words. The LLM judge (`--judge`) adds model-scored faithfulness, relevancy and correctness next to the heuristics.
+```bash
+curl -s localhost:8000/ask -H 'content-type: application/json' \
+  -d '{"question":"How long is data kept?","filters":{"doc_type":"standard"}}'
+```
 
-**Failure diagnosis** labels each question with the first stage that failed: `RETRIEVAL_MISS`, `GATE_DROP`, `WRONG_REFUSAL`, `INCOMPLETE_CONTEXT`, `GENERATION_MISS`, `UNFAITHFUL`, `NOISY_CONTEXT`, `FALSE_ANSWER`, or `PASS`. This turns "accuracy is 0.6" into "fix retrieval for paraphrases".
-
-## Headline results (offline: hash embedder + extractive generator)
-Recall 0.87, rank-aware context precision 0.83, correct answers 0.60 (9/15), false refusals 0.27, correct refusals 1.00. 12 of 19 pass; the failures are four paraphrase questions plus two multi-fact answers the extractive generator cut short, and one noisy context. Details and recommendations: **`FINDINGS.md`**.
+## Headline benchmark results (offline stand-ins; see BENCHMARK_NOTES.md)
+- Chunking: the four strategies are within noise on retrieval recall (0.88-0.93). Fixed-size loses at small chunk sizes (200 chars: evidence intact 0.90 vs 0.97, answers correct 0.44 vs 0.64) and gives less citable chunks; heading-aware and recursive keep sentences whole.
+- Fallbacks: answers correct 0.68 -> 0.80 and false refusals 0.20 -> 0.08, but the three rescued questions come from the set the glossary was written after.
+- No-answer probes: 11 of 12 refused with a reason. **Two real failures remain** (a stock-options question and a "working hours on Mars" false premise are answered from a near-miss passage).
 
 ## Honest limits
-- **These numbers do not describe a real deployment.** They come from a stand-in embedder that matches words, not meaning, and from a generator that copies sentences. Faithfulness is ~1.0 by construction in that setup. Run with `EMBEDDER=sbert` and Claude and compare; the sbert, Claude and Ollama paths could not be run in the sandbox (Hugging Face blocked, no key). The LLM judge is tested only with mocked HTTP.
-- **19 questions is small**: one question moves a score ~7 points; no confidence intervals. Gate thresholds were tuned on this same set, so refusal scores are optimistic. Split tuning and test questions.
-- **The heuristic metrics are blunt**: faithfulness needs word overlap (a correct paraphrase can score 0, see `metric_sanity_check.md`); answer relevancy is embedding similarity and a poor judge of "answers the question". Use the LLM judge and the manual sheet to cross-check.
-- Gold evidence and key facts are hand-written for the fictional "Northwind" documents; maintain them whenever documents change.
+- **Offline stand-ins:** the embedder matches words, not meaning, and the generator copies sentences. Claude, Ollama and sbert paths were not run here (Hugging Face blocked, no key); LLM behaviour in the fallbacks was simulated with scripted fake models.
+- **Small sample:** 31 questions, one question = 0.04. The 19 `tune` questions informed the glossary and thresholds; only the 12 `test` questions are fair, and I wrote them myself, knowing the system.
+- **Semantic chunking** was only tested with the word-matching embedder, so its result says little about the idea.
+- Confidence labels are heuristics, the glossary is hand-written, and the web page was checked in one browser at desktop width. There is no authentication, rate limiting or per-user filtering, so this is a learning project, not a production service.
 
 ## Layout
 ```
-golden/golden_dataset.json   evalkit/{metrics,runner,report,judge}.py   scripts/{run_eval,run_experiments,metric_sanity_check,validate_golden}.py
-rag/ (Day 9 pipeline)   kb/ (6 Markdown files + PDF made by scripts/make_sample_pdf.py)   tests/   notebook/   sample_outputs/   FINDINGS.md
+rag/ (pipeline, chunking, index, retriever, hardening, display, ui, api)   kb/ (8 docs + metadata.json + glossary.json)
+golden/ (golden_dataset.json = Day 10, golden_v2.json = 31 questions)   evalkit/   scripts/   tests/   notebook/   sample_outputs/
 ```
-To score answers from elsewhere: `python scripts/run_eval.py --answers my_answers.json` with `{"g01": "answer text [1]", ...}` for every question id.
 
 ## Exercises
-1. Add 5 questions phrased unlike the documents; re-run, watch the paraphrase row.
-2. Split the set into tune/test halves and re-choose the gate thresholds on the tune half only.
-3. Implement query rewriting and measure the paraphrase category.
-4. Fill 10 rows of the review sheet by hand; where do you disagree with the automatic scores?
-5. Add a CI step that fails when recall or correct-refusal falls below a baseline.
+1. Add a document without headings (copy a web page into a .txt) and compare strategies on questions about it.
+2. Run the comparison with `EMBEDDER=sbert`: does semantic chunking change rank?
+3. Add a rule that refuses when a question has key terms found nowhere in the knowledge base or the glossary. Measure what it fixes (h12) and what it breaks (paraphrases).
+4. Put a cross-encoder or an LLM yes/no "does this passage answer the question?" check before generation and re-run the probes.
+5. Add a `product` metadata field, filter by it, and show the active filter in the UI.

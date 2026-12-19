@@ -31,7 +31,8 @@ class Retriever:
     def __init__(self, index, embedder, settings):
         self.index, self.embedder, self.s = index, embedder, settings
 
-    def retrieve(self, query: str, k: int | None = None, mode: str = "hybrid", files: list[str] | None = None) -> list[Hit]:
+    def retrieve(self, query: str, k: int | None = None, mode: str = "hybrid", files: list[str] | None = None,
+                 where: dict | None = None) -> list[Hit]:
         idx, n = self.index, len(self.index.chunks)
         if n == 0 or not query.strip():
             return []
@@ -41,11 +42,12 @@ class Retriever:
         cosine = idx.vectors @ qvec                              # cosine similarity to every chunk (vectors are unit length)
         bm25 = idx.keyword_scores(query)
 
-        allowed = np.ones(n, dtype=bool)
-        if files:
-            allowed = np.array([c.filename in set(files) for c in idx.chunks])
-        vec_rank = [i for i in np.argsort(-cosine)[:cand * 3] if allowed[i]][:cand]
-        kw_rank = [i for i in np.argsort(-bm25)[:cand * 3] if allowed[i] and bm25[i] > 0][:cand]
+        allowed = idx.filter_mask(files, where)                  # file / metadata filters (raises ValueError on unknown keys)
+        if not allowed.any():
+            return []
+        # Disallowed chunks are removed BEFORE ranking, so a narrow filter can never starve the candidate list.
+        vec_rank = [int(i) for i in np.argsort(-np.where(allowed, cosine, -np.inf))[:cand] if allowed[i]]
+        kw_rank = [int(i) for i in np.argsort(-np.where(allowed, bm25, -np.inf))[:cand] if allowed[i] and bm25[i] > 0]
 
         fused: dict[int, float] = {}
         if mode in ("vector", "hybrid"):

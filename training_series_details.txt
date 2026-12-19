@@ -1,27 +1,27 @@
-🚀 Day 10/30 – RAG Quality & Evaluation
- 
-Over the last few days, we've built RAG pipelines and learned how to retrieve and ground responses. Today's focus is on measuring and improving RAG quality to ensure that retrieval is accurate, answers are faithful to the source, and the system consistently delivers reliable results. 🎯
+🚀 Day 11/30 – RAG Hardening & Production Readiness
+Now that we've built and evaluated RAG systems, today's focus is on hardening RAG applications for real-world usage. A production-grade RAG solution must retrieve relevant information consistently, handle edge cases gracefully, and provide transparent answers with proper source attribution. 🛡️
  
 📊 Key Concepts
-🔹 Retrieval Precision: Measures how many retrieved documents are actually relevant to the user's question.
-🔹 Context Recall: Evaluates whether the retrieval system is finding all the important information needed to answer a query.
-🔹 Answer Faithfulness: Ensures responses are grounded in the retrieved context and do not introduce unsupported information.
-🔹 Relevancy: Verifies that the generated answer directly addresses the user's question.
-🔹 Golden Datasets: A curated set of benchmark questions and expected answers used to evaluate RAG performance consistently.
-🔹 Continuous Evaluation: Regular testing helps identify gaps and improve retrieval and generation quality over time.
+🔹 Chunking Strategies: Different approaches to splitting documents (fixed-size, semantic, recursive) can significantly impact retrieval quality.
+🔹 Metadata Filters: Improve retrieval precision by filtering content based on attributes such as document type, category, product, date, or source.
+🔹 No-Answer Behavior: The system should clearly state when relevant information is unavailable rather than generating unsupported answers.
+🔹 Fallback Mechanisms: Define alternate retrieval or response strategies when primary retrieval fails.
+🔹 Source Display: Present source references alongside responses to improve trust and traceability.
+🔹 Production Reliability: Focus on reducing hallucinations and ensuring consistent user experiences.
  
 💻 Hands-on Task
-Create 15–20 golden questions based on your knowledge source and evaluate the retrieval and answer quality manually or using evaluation metrics such as Precision, Recall, Relevancy, and Faithfulness.
+Compare two different chunking strategies on the same knowledge base. Measure the impact on retrieval quality, implement a no-answer response mechanism, and display source references with every answer.
  
 ✅ Deliverables
-• Golden question dataset (15–20 questions)
-• Expected answers / source references
-• Evaluation results and observations
-• Recommendations for improving retrieval quality
+• RAG v1 implementation
+• Chunking strategy comparison results
+• No-answer / refusal behavior implementation
+• Source attribution in responses
+• Benchmark notes and observations
  
-🎥 Watch: RAG Evaluation Metrics Explained: Context Precision, Recall, Relevancy & Faithfulness
-👨‍🏫 Instructor: Shrijayan
-⏱️ Duration: 20.4 mins (Optional deep-dive version available: 66 mins)
-💡 Key Takeaway: Building a RAG application is only half the journey. The real value comes from systematically measuring retrieval and answer quality to ensure responses remain accurate, relevant, and trustworthy.
+🎥 Watch: Chunking Strategies for RAG | Free AI Engineer Course | 8 Weeks
+👨‍🏫 Instructor: Padho with Pratyush
+⏱️ Duration: 28.9 mins (Backup video: 14 mins)
+💡 Key Takeaway: A successful RAG system isn't judged by how often it answers. It's judged by how accurately it retrieves information, how transparently it cites sources, and how confidently it admits when it doesn't know the answer.
  
-Learning URL: https://www.youtube.com/watch?v=bB56BaQIBm4
+Learning URL: https://www.youtube.com/watch?v=bm_0jH5ve8U

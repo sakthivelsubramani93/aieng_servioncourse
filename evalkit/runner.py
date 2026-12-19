@@ -21,7 +21,7 @@ class ReplayGenerator:
     def __init__(self, answers: dict[str, str], golden: list[dict]):
         self.by_question = {g["question"]: answers.get(g["id"]) or answers.get(g["question"]) for g in golden}
 
-    def generate(self, question, pack):
+    def generate(self, question, pack, strict=False, hint=None):
         text = self.by_question.get(question)
         if text is None:
             raise KeyError(f"no replay answer for: {question}")
@@ -52,14 +52,16 @@ def _diagnose(row: dict, golds: list[dict]) -> tuple[str, str]:
     return "PASS", "ok"
 
 
-def evaluate(pipe, golden: list[dict], *, mode: str = "hybrid", top_k: int | None = None, judge=None, deep_k: int = 12) -> dict:
+def evaluate(pipe, golden: list[dict], *, mode: str = "hybrid", top_k: int | None = None, judge=None, deep_k: int = 12,
+             use_filters: bool = False, fallback: bool | None = None) -> dict:
     """Returns {"config", "rows", "aggregate", "by_category", "diagnosis"}. `judge` (ClaudeJudge) adds LLM scores next to the heuristics."""
     k = top_k or pipe.s.top_k
     rows = []
     for g in golden:
         golds, answerable = g["gold_evidence"], g["answerable"]
-        res = pipe.ask(g["question"], top_k=k, mode=mode)
-        retrieved = [h.chunk for h in pipe.retriever.retrieve(g["question"], k, mode)]
+        where = g.get("filters") if use_filters else None      # a question may carry the metadata filter a user would select
+        res = pipe.ask(g["question"], top_k=k, mode=mode, where=where, fallback=fallback)
+        retrieved = [h.chunk for h in pipe.retriever.retrieve(res.get("search_query") or g["question"], k, mode, None, where)]
         in_context = [pipe.index.get_chunk(c["chunk_id"]) for c in res["citations"]]
         cited = [pipe.index.get_chunk(c["chunk_id"]) for c in res["citations"] if c["cited_in_answer"]]
         answer, refused = res["answer"], is_refusal(res["answer"])
@@ -67,11 +69,12 @@ def evaluate(pipe, golden: list[dict], *, mode: str = "hybrid", top_k: int | Non
                "answer": answer, "refused": refused, "expected_answer": g["expected_answer"],
                "retrieved": [{"rank": i, "chunk_id": c.chunk_id, "file": c.filename, "page": c.page, "section": c.section,
                               "relevant": f} for i, (c, f) in enumerate(zip(retrieved, M.retrieval_metrics(retrieved, golds)["relevant_flags"]), 1)],
-               "context_n": len(in_context), "provider": res["provider"]["name"]}
+               "context_n": len(in_context), "provider": res["provider"]["name"], "status": res["status"],
+               "reason": res.get("reason"), "confidence": res.get("confidence"), "fallbacks_used": res.get("fallbacks_used", [])}
         if answerable:
             row["retrieval"] = M.retrieval_metrics(retrieved, golds)
             row["context"] = M.retrieval_metrics(in_context, golds)
-            deep = pipe.retriever.retrieve(g["question"], deep_k, mode)
+            deep = pipe.retriever.retrieve(res.get("search_query") or g["question"], deep_k, mode, None, where)
             row["first_rank_deep"] = M.retrieval_metrics([h.chunk for h in deep], golds)["first_relevant_rank"]
             fr = M.fact_recall(answer, g["key_facts"])
             row.update(fact_recall=0.0 if refused else fr["score"], missing_facts=g["key_facts"] if refused else fr["missing"],
@@ -88,11 +91,13 @@ def evaluate(pipe, golden: list[dict], *, mode: str = "hybrid", top_k: int | Non
             row.update(correct_refusal=refused, hallucinated=not refused)
         row["diagnosis"], row["why"] = _diagnose(row, golds)
         rows.append(row)
-    return {"config": {"mode": mode, "top_k": k, "chunk_size": pipe.s.chunk_size, "embedder": pipe.embedder.name,
+    return {"config": {"mode": mode, "top_k": k, "strategy": pipe.index.strategy, "fallbacks": pipe.enable_fallbacks if fallback is None else fallback, "filters": use_filters, "chunk_size": pipe.s.chunk_size, "embedder": pipe.embedder.name,
                        "generator": rows[0]["provider"] if rows else None, "min_vector_score": pipe.s.min_vector_score,
                        "min_coverage": pipe.s.min_coverage, "chunks_in_index": len(pipe.index.chunks)},
             "rows": rows, "aggregate": aggregate(rows), "by_category": by_category(rows),
-            "diagnosis": _count(r["diagnosis"] for r in rows)}
+            "diagnosis": _count(r["diagnosis"] for r in rows),
+            "no_answer_reasons": _count(r["reason"] for r in rows if r["status"] == "no_answer"),
+            "fallbacks": _count(f for r in rows for f in r["fallbacks_used"])}
 
 
 def _count(items) -> dict:

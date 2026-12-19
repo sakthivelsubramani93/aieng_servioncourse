@@ -110,7 +110,7 @@ def test_diagnosis_distinguishes_failure_types_with_replayed_answers():
                "g16": "The capital of France is Paris."}                                                  # hallucination
     p = pipe()
     p.generator = ReplayGenerator(answers, [g for g in GOLDEN if g["id"] in answers])
-    r = evaluate(p, [g for g in GOLDEN if g["id"] in answers])
+    r = evaluate(p, [g for g in GOLDEN if g["id"] in answers], fallback=False)   # fallbacks would repair the bad answers
     d = {x["id"]: x["diagnosis"] for x in r["rows"]}
     assert d["g01"] == "GENERATION_MISS" or d["g01"] == "UNFAITHFUL", d
     assert d["g02"] == "UNFAITHFUL", d
@@ -118,7 +118,7 @@ def test_diagnosis_distinguishes_failure_types_with_replayed_answers():
     assert d["g16"] == "PASS", d       # the gate refuses before the model can invent anything
     loose = pipe(min_vector_score=0.0)                                         # a gate that lets everything through...
     loose.generator = ReplayGenerator(answers, [g for g in GOLDEN if g["id"] in answers])
-    r2 = evaluate(loose, [g for g in GOLDEN if g["id"] == "g16"])
+    r2 = evaluate(loose, [g for g in GOLDEN if g["id"] == "g16"], fallback=False)
     assert r2["rows"][0]["diagnosis"] == "FALSE_ANSWER" and r2["aggregate"]["correct_refusal_rate"] == 0.0   # ...exposes the hallucination
 
 

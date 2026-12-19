@@ -18,12 +18,28 @@ from .textutil import content_tokens
 
 
 # Bump this whenever loaders.py or chunking.py change how documents become chunks, so saved indexes are rebuilt.
-INGESTION_VERSION = 2
+INGESTION_VERSION = 3
 
 
-def fingerprint(kb_dir: str, embedder_name: str, chunk_size: int, overlap: int) -> str:
-    """Changes whenever a knowledge-base file, the embedding model, the chunking settings or the ingestion code version change."""
-    h = hashlib.sha256(f"{INGESTION_VERSION}|{embedder_name}|{chunk_size}|{overlap}".encode())
+METADATA_FILE = "metadata.json"
+FILTER_FIELDS = ("doc_type", "department", "audience")        # equality / "one of" filters
+DATE_FIELDS = {"updated_after": ">=", "updated_before": "<="}  # ISO dates compared on the metadata field "updated"
+
+
+def load_metadata(kb_dir: str) -> dict:
+    """kb/metadata.json: {filename: {doc_type, department, audience, updated}}. Optional; missing file = no metadata."""
+    try:
+        return json.loads((Path(kb_dir) / METADATA_FILE).read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def fingerprint(kb_dir: str, embedder_name: str, chunk_size: int, overlap: int, strategy: str = "heading") -> str:
+    """Changes whenever a knowledge-base file or its metadata, the embedding model, the chunking settings/strategy or the ingestion code change."""
+    h = hashlib.sha256(f"{INGESTION_VERSION}|{embedder_name}|{chunk_size}|{overlap}|{strategy}".encode())
+    meta_file = Path(kb_dir) / METADATA_FILE
+    if meta_file.exists():
+        h.update(meta_file.read_bytes())
     for p in sorted(Path(kb_dir).glob("*")):
         if p.suffix.lower() in SUPPORTED:
             h.update(p.name.encode())
@@ -32,8 +48,9 @@ def fingerprint(kb_dir: str, embedder_name: str, chunk_size: int, overlap: int) 
 
 
 class KnowledgeIndex:
-    def __init__(self, embedder, chunk_size: int = 700, overlap: int = 80):
-        self.embedder, self.chunk_size, self.overlap = embedder, chunk_size, overlap
+    def __init__(self, embedder, chunk_size: int = 700, overlap: int = 80, strategy: str = "heading", metadata: dict | None = None):
+        self.embedder, self.chunk_size, self.overlap, self.strategy = embedder, chunk_size, overlap, strategy
+        self.metadata = metadata or {}
         self.chunks: list[Chunk] = []
         self.vectors = np.zeros((0, embedder.dim), dtype="float32")
         self._faiss = None
@@ -42,9 +59,12 @@ class KnowledgeIndex:
         self._tokens: list[set[str]] = []
 
     # ---- building ---------------------------------------------------------------------------------------------
-    def add_document(self, filename: str, data: bytes) -> list[Chunk]:
-        """Add (or replace) one document. Returns its chunks."""
-        new = chunk_document(filename, load_pages(filename, data), self.chunk_size, self.overlap)
+    def add_document(self, filename: str, data: bytes, meta: dict | None = None) -> list[Chunk]:
+        """Add (or replace) one document. `meta` (doc_type, department, audience, updated) is stored for filters. Returns its chunks."""
+        if meta:
+            self.metadata[filename] = {**self.metadata.get(filename, {}), **meta}
+        new = chunk_document(filename, load_pages(filename, data), self.chunk_size, self.overlap, self.strategy,
+                             self.embedder, self.metadata.get(filename))
         if not new:
             raise ValueError("The document produced no chunks.")
         doc_id = new[0].doc_id
@@ -64,14 +84,15 @@ class KnowledgeIndex:
         return removed
 
     @classmethod
-    def build_from_dir(cls, kb_dir: str, embedder, chunk_size: int = 700, overlap: int = 80) -> "KnowledgeIndex":
-        idx = cls(embedder, chunk_size, overlap)
+    def build_from_dir(cls, kb_dir: str, embedder, chunk_size: int = 700, overlap: int = 80, strategy: str = "heading") -> "KnowledgeIndex":
+        idx = cls(embedder, chunk_size, overlap, strategy, load_metadata(kb_dir))
         files = [p for p in sorted(Path(kb_dir).glob("*")) if p.suffix.lower() in SUPPORTED]
         if not files:
             raise FileNotFoundError(f"No supported documents ({', '.join(sorted(SUPPORTED))}) found in {kb_dir}")
         all_chunks = []
         for p in files:
-            all_chunks += chunk_document(p.name, load_pages(p.name, p.read_bytes()), chunk_size, overlap)
+            all_chunks += chunk_document(p.name, load_pages(p.name, p.read_bytes()), chunk_size, overlap, strategy,
+                                         embedder, idx.metadata.get(p.name))
         idx.chunks = all_chunks
         idx.vectors = embedder.encode([c.embed_text for c in all_chunks])      # one batched call for everything
         idx._rebuild()
@@ -105,6 +126,30 @@ class KnowledgeIndex:
         w = lambda t: max(self._idf.get(t, top), 0.05)
         return sum(w(t) for t in q if t in self._tokens[chunk_pos]) / sum(w(t) for t in q)
 
+    def filter_mask(self, files: list[str] | None = None, where: dict | None = None) -> np.ndarray:
+        """Boolean mask of the chunks a query is allowed to see. `where` examples: {"doc_type": "faq"},
+        {"department": ["hr", "it"]}, {"updated_after": "2026-01-01"}. Unknown keys raise ValueError (a typo must not silently
+        mean 'no filter')."""
+        mask = np.ones(len(self.chunks), dtype=bool)
+        if files:
+            wanted = set(files)
+            mask &= np.array([c.filename in wanted for c in self.chunks], dtype=bool)
+        for key, want in (where or {}).items():
+            if key in FILTER_FIELDS:
+                allowed = {str(w).lower() for w in (want if isinstance(want, (list, tuple, set)) else [want])}
+                mask &= np.array([str(c.meta.get(key, "")).lower() in allowed for c in self.chunks], dtype=bool)
+            elif key in DATE_FIELDS:
+                op, bound = DATE_FIELDS[key], str(want)
+                mask &= np.array([bool(c.meta.get("updated")) and (c.meta["updated"] >= bound if op == ">=" else c.meta["updated"] <= bound)
+                                  for c in self.chunks], dtype=bool)
+            else:
+                raise ValueError(f"Unknown filter '{key}'. Use: {', '.join(FILTER_FIELDS + tuple(DATE_FIELDS))}")
+        return mask
+
+    def metadata_values(self) -> dict:
+        """What can be filtered on: {field: sorted distinct values} (for building a filter dropdown)."""
+        return {f: sorted({str(c.meta[f]) for c in self.chunks if c.meta.get(f)}) for f in FILTER_FIELDS}
+
     def get_chunk(self, chunk_id: str) -> Chunk | None:
         return next((c for c in self.chunks if c.chunk_id == chunk_id), None)
 
@@ -112,7 +157,7 @@ class KnowledgeIndex:
         docs: dict[str, dict] = {}
         for c in self.chunks:
             d = docs.setdefault(c.doc_id, {"doc_id": c.doc_id, "filename": c.filename, "title": c.title,
-                                           "chunks": 0, "pages": set()})
+                                           "chunks": 0, "pages": set(), **{k: v for k, v in c.meta.items()}})
             d["chunks"] += 1
             if c.page:
                 d["pages"].add(c.page)
@@ -125,7 +170,8 @@ class KnowledgeIndex:
         np.save(folder / "vectors.npy", self.vectors)
         (folder / "chunks.json").write_text(json.dumps([c.to_dict() for c in self.chunks]))
         (folder / "meta.json").write_text(json.dumps({"embedder": self.embedder.name, "dim": self.embedder.dim,
-                                                       "fingerprint": fp, "chunk_size": self.chunk_size, "overlap": self.overlap}))
+                                                       "fingerprint": fp, "chunk_size": self.chunk_size, "overlap": self.overlap,
+                                                       "strategy": self.strategy, "metadata": self.metadata}))
 
     @classmethod
     def load(cls, folder: str, embedder, expected_fp: str | None = None) -> "KnowledgeIndex | None":
@@ -136,7 +182,7 @@ class KnowledgeIndex:
                 return None
             if expected_fp is not None and meta["fingerprint"] != expected_fp:
                 return None
-            idx = cls(embedder, meta["chunk_size"], meta["overlap"])
+            idx = cls(embedder, meta["chunk_size"], meta["overlap"], meta.get("strategy", "heading"), meta.get("metadata", {}))
             idx.chunks = [Chunk.from_dict(d) for d in json.loads((folder / "chunks.json").read_text())]
             idx.vectors = np.load(folder / "vectors.npy")
             idx._rebuild()
@@ -147,9 +193,9 @@ class KnowledgeIndex:
 
 def load_or_build(settings, embedder) -> KnowledgeIndex:
     """Use the saved index if the knowledge base, model and chunk settings are unchanged; otherwise rebuild and save."""
-    fp = fingerprint(settings.kb_dir, embedder.name, settings.chunk_size, settings.chunk_overlap)
+    fp = fingerprint(settings.kb_dir, embedder.name, settings.chunk_size, settings.chunk_overlap, settings.chunk_strategy)
     idx = KnowledgeIndex.load(settings.index_dir, embedder, fp)
     if idx is None:
-        idx = KnowledgeIndex.build_from_dir(settings.kb_dir, embedder, settings.chunk_size, settings.chunk_overlap)
+        idx = KnowledgeIndex.build_from_dir(settings.kb_dir, embedder, settings.chunk_size, settings.chunk_overlap, settings.chunk_strategy)
         idx.save(settings.index_dir, fp)
     return idx

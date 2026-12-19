@@ -2,12 +2,15 @@
  "config": {
   "mode": "hybrid",
   "top_k": 4,
+  "strategy": "heading",
+  "fallbacks": true,
+  "filters": false,
   "chunk_size": 700,
   "embedder": "hash",
   "generator": "extractive",
   "min_vector_score": 0.25,
   "min_coverage": 0.6,
-  "chunks_in_index": 36
+  "chunks_in_index": 43
  },
  "rows": [
   {
@@ -54,6 +57,10 @@
    ],
    "context_n": 1,
    "provider": "extractive",
+   "status": "answered",
+   "reason": null,
+   "confidence": "high",
+   "fallbacks_used": [],
    "retrieval": {
     "precision": 0.25,
     "recall": 1.0,
@@ -139,6 +146,10 @@
    ],
    "context_n": 1,
    "provider": "extractive",
+   "status": "answered",
+   "reason": null,
+   "confidence": "high",
+   "fallbacks_used": [],
    "retrieval": {
     "precision": 0.25,
     "recall": 1.0,
@@ -199,31 +210,35 @@
     },
     {
      "rank": 2,
+     "chunk_id": "doc_a1dc72dd26-004",
+     "file": "support_playbook.txt",
+     "page": null,
+     "section": "",
+     "relevant": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "doc_a1dc72dd26-005",
+     "file": "support_playbook.txt",
+     "page": null,
+     "section": "",
+     "relevant": false
+    },
+    {
+     "rank": 4,
      "chunk_id": "doc_34528b0c77-004",
      "file": "incident_runbook.md",
      "page": null,
      "section": "Postmortems",
      "relevant": false
-    },
-    {
-     "rank": 3,
-     "chunk_id": "doc_c5267f54e9-004",
-     "file": "it_security_policy.md",
-     "page": null,
-     "section": "Reporting security incidents",
-     "relevant": false
-    },
-    {
-     "rank": 4,
-     "chunk_id": "doc_7b5e748704-004",
-     "file": "customer_data_handling.pdf",
-     "page": 3,
-     "section": "Breach notification",
-     "relevant": false
     }
    ],
    "context_n": 1,
    "provider": "extractive",
+   "status": "answered",
+   "reason": null,
+   "confidence": "high",
+   "fallbacks_used": [],
    "retrieval": {
     "precision": 0.25,
     "recall": 1.0,
@@ -294,11 +309,11 @@
     },
     {
      "rank": 3,
-     "chunk_id": "doc_34528b0c77-004",
-     "file": "incident_runbook.md",
+     "chunk_id": "doc_a1dc72dd26-004",
+     "file": "support_playbook.txt",
      "page": null,
-     "section": "Postmortems",
-     "relevant": true
+     "section": "",
+     "relevant": false
     },
     {
      "rank": 4,
@@ -311,8 +326,12 @@
    ],
    "context_n": 3,
    "provider": "extractive",
+   "status": "answered",
+   "reason": null,
+   "confidence": "high",
+   "fallbacks_used": [],
    "retrieval": {
-    "precision": 0.75,
+    "precision": 0.5,
     "recall": 1.0,
     "context_precision": 1.0,
     "hit": true,
@@ -321,13 +340,13 @@
     "relevant_flags": [
      true,
      true,
-     true,
+     false,
      false
     ],
     "n": 4
    },
    "context": {
-    "precision": 1.0,
+    "precision": 0.6666666666666666,
     "recall": 1.0,
     "context_precision": 1.0,
     "hit": true,
@@ -336,7 +355,7 @@
     "relevant_flags": [
      true,
      true,
-     true
+     false
     ],
     "n": 3
    },
@@ -398,6 +417,10 @@
    ],
    "context_n": 1,
    "provider": "extractive",
+   "status": "answered",
+   "reason": null,
+   "confidence": "high",
+   "fallbacks_used": [],
    "retrieval": {
     "precision": 0.25,
     "recall": 1.0,
@@ -466,23 +489,27 @@
     },
     {
      "rank": 3,
-     "chunk_id": "doc_7b5e748704-003",
-     "file": "customer_data_handling.pdf",
-     "page": 2,
-     "section": "Data export",
-     "relevant": false
-    },
-    {
-     "rank": 4,
      "chunk_id": "doc_1378d7ece3-003",
      "file": "product_faq.md",
      "page": null,
      "section": "Data retention",
      "relevant": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "doc_7b5e748704-000",
+     "file": "customer_data_handling.pdf",
+     "page": 1,
+     "section": "Data classification",
+     "relevant": false
     }
    ],
    "context_n": 2,
    "provider": "extractive",
+   "status": "answered",
+   "reason": null,
+   "confidence": "high",
+   "fallbacks_used": [],
    "retrieval": {
     "precision": 0.25,
     "recall": 1.0,
@@ -530,7 +557,7 @@
    "category": "distractor",
    "question": "Within how many hours must affected customers be notified of a confirmed personal data breach?",
    "answerable": true,
-   "answer": "Affected customers must be notified of a confirmed personal data breach without undue delay and no later than 72 hours after discovery [2].",
+   "answer": "Affected customers must be notified of a confirmed personal data breach without undue delay and no later than 72 hours after discovery [1].",
    "refused": false,
    "expected_answer": "No later than 72 hours after discovery.",
    "retrieved": [
@@ -552,23 +579,27 @@
     },
     {
      "rank": 3,
+     "chunk_id": "doc_a1dc72dd26-003",
+     "file": "support_playbook.txt",
+     "page": null,
+     "section": "",
+     "relevant": false
+    },
+    {
+     "rank": 4,
      "chunk_id": "doc_34528b0c77-000",
      "file": "incident_runbook.md",
      "page": null,
      "section": "Severity levels",
      "relevant": false
-    },
-    {
-     "rank": 4,
-     "chunk_id": "doc_7b5e748704-002",
-     "file": "customer_data_handling.pdf",
-     "page": 2,
-     "section": "Retention and deletion",
-     "relevant": false
     }
    ],
    "context_n": 3,
    "provider": "extractive",
+   "status": "answered",
+   "reason": null,
+   "confidence": "high",
+   "fallbacks_used": [],
    "retrieval": {
     "precision": 0.25,
     "recall": 1.0,
@@ -587,13 +618,13 @@
    "context": {
     "precision": 0.3333333333333333,
     "recall": 1.0,
-    "context_precision": 0.5,
+    "context_precision": 1.0,
     "hit": true,
-    "rr": 0.5,
-    "first_relevant_rank": 2,
+    "rr": 1.0,
+    "first_relevant_rank": 1,
     "relevant_flags": [
-     false,
      true,
+     false,
      false
     ],
     "n": 3
@@ -617,131 +648,51 @@
    "category": "paraphrase",
    "question": "How much time off do new parents get?",
    "answerable": true,
-   "answer": "I can't find this in the provided documents.",
-   "refused": true,
+   "answer": "Primary caregivers receive 18 weeks of fully paid parental leave and secondary caregivers receive 6 weeks [1].",
+   "refused": false,
    "expected_answer": "Primary caregivers get 18 weeks of fully paid parental leave; secondary caregivers get 6 weeks.",
    "retrieved": [
     {
      "rank": 1,
+     "chunk_id": "doc_821c13dbc6-004",
+     "file": "employee_handbook.md",
+     "page": null,
+     "section": "Parental leave",
+     "relevant": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "doc_821c13dbc6-002",
+     "file": "employee_handbook.md",
+     "page": null,
+     "section": "Annual leave",
+     "relevant": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "doc_821c13dbc6-003",
+     "file": "employee_handbook.md",
+     "page": null,
+     "section": "Sick leave",
+     "relevant": false
+    },
+    {
+     "rank": 4,
      "chunk_id": "doc_4a5f8ca4e2-004",
      "file": "onboarding_guide.md",
      "page": null,
      "section": "Mentoring",
      "relevant": false
-    },
-    {
-     "rank": 2,
-     "chunk_id": "doc_7b5e748704-003",
-     "file": "customer_data_handling.pdf",
-     "page": 2,
-     "section": "Data export",
-     "relevant": false
-    },
-    {
-     "rank": 3,
-     "chunk_id": "doc_4a5f8ca4e2-002",
-     "file": "onboarding_guide.md",
-     "page": null,
-     "section": "Equipment",
-     "relevant": false
-    },
-    {
-     "rank": 4,
-     "chunk_id": "doc_4a5f8ca4e2-003",
-     "file": "onboarding_guide.md",
-     "page": null,
-     "section": "30-60-90 day plan",
-     "relevant": false
     }
    ],
-   "context_n": 0,
-   "provider": "gate",
-   "retrieval": {
-    "precision": 0.0,
-    "recall": 0.0,
-    "context_precision": 0.0,
-    "hit": false,
-    "rr": 0.0,
-    "first_relevant_rank": null,
-    "relevant_flags": [
-     false,
-     false,
-     false,
-     false
-    ],
-    "n": 4
-   },
-   "context": {
-    "precision": 0.0,
-    "recall": 0.0,
-    "context_precision": 0.0,
-    "hit": false,
-    "rr": 0.0,
-    "first_relevant_rank": null,
-    "relevant_flags": [],
-    "n": 0
-   },
-   "first_rank_deep": null,
-   "fact_recall": 0.0,
-   "missing_facts": [
-    "18 weeks",
-    "6 weeks"
+   "context_n": 1,
+   "provider": "extractive",
+   "status": "answered",
+   "reason": null,
+   "confidence": "medium",
+   "fallbacks_used": [
+    "query_expansion"
    ],
-   "token_f1": 0.0,
-   "faithfulness": null,
-   "relevancy": 0.0,
-   "citation": {
-    "precision": null,
-    "recall": 0.0
-   },
-   "false_refusal": true,
-   "diagnosis": "RETRIEVAL_MISS",
-   "why": "no relevant chunk in top-4 or in the deeper candidate list"
-  },
-  {
-   "id": "g09",
-   "category": "paraphrase",
-   "question": "What gear does a newcomer receive when they join?",
-   "answerable": true,
-   "answer": "I can't find this in the provided documents.",
-   "refused": true,
-   "expected_answer": "A laptop, a security key, a headset and a monitor stipend of 250 USD.",
-   "retrieved": [
-    {
-     "rank": 1,
-     "chunk_id": "doc_4a5f8ca4e2-002",
-     "file": "onboarding_guide.md",
-     "page": null,
-     "section": "Equipment",
-     "relevant": true
-    },
-    {
-     "rank": 2,
-     "chunk_id": "doc_821c13dbc6-004",
-     "file": "employee_handbook.md",
-     "page": null,
-     "section": "Parental leave",
-     "relevant": false
-    },
-    {
-     "rank": 3,
-     "chunk_id": "doc_821c13dbc6-001",
-     "file": "employee_handbook.md",
-     "page": null,
-     "section": "Remote work",
-     "relevant": false
-    },
-    {
-     "rank": 4,
-     "chunk_id": "doc_34528b0c77-002",
-     "file": "incident_runbook.md",
-     "page": null,
-     "section": "On-call rotation",
-     "relevant": false
-    }
-   ],
-   "context_n": 0,
-   "provider": "gate",
    "retrieval": {
     "precision": 0.25,
     "recall": 1.0,
@@ -758,58 +709,147 @@
     "n": 4
    },
    "context": {
-    "precision": 0.0,
-    "recall": 0.0,
-    "context_precision": 0.0,
-    "hit": false,
-    "rr": 0.0,
-    "first_relevant_rank": null,
-    "relevant_flags": [],
-    "n": 0
+    "precision": 1.0,
+    "recall": 1.0,
+    "context_precision": 1.0,
+    "hit": true,
+    "rr": 1.0,
+    "first_relevant_rank": 1,
+    "relevant_flags": [
+     true
+    ],
+    "n": 1
    },
    "first_rank_deep": 1,
-   "fact_recall": 0.0,
-   "missing_facts": [
-    "laptop",
-    "security key",
-    "headset",
-    "250 usd"
-   ],
-   "token_f1": 0.0,
-   "faithfulness": null,
-   "relevancy": 0.0,
+   "fact_recall": 1.0,
+   "missing_facts": [],
+   "token_f1": 0.923076923076923,
+   "faithfulness": 1.0,
+   "relevancy": 0.022783683612942696,
    "citation": {
-    "precision": null,
-    "recall": 0.0
+    "precision": 1.0,
+    "recall": 1.0
    },
-   "false_refusal": true,
-   "diagnosis": "GATE_DROP",
-   "why": "relevant chunk retrieved (rank 1) but the gate/dedupe/budget kept it out of the context"
+   "false_refusal": false,
+   "diagnosis": "PASS",
+   "why": "ok"
+  },
+  {
+   "id": "g09",
+   "category": "paraphrase",
+   "question": "What gear does a newcomer receive when they join?",
+   "answerable": true,
+   "answer": "New hires receive a laptop, a security key, a headset and a monitor stipend of 250 USD [1]. Every new hire has an onboarding buddy for the first 3 months and a monthly check-in with their manager's manager [2].",
+   "refused": false,
+   "expected_answer": "A laptop, a security key, a headset and a monitor stipend of 250 USD.",
+   "retrieved": [
+    {
+     "rank": 1,
+     "chunk_id": "doc_4a5f8ca4e2-002",
+     "file": "onboarding_guide.md",
+     "page": null,
+     "section": "Equipment",
+     "relevant": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "doc_4a5f8ca4e2-004",
+     "file": "onboarding_guide.md",
+     "page": null,
+     "section": "Mentoring",
+     "relevant": false
+    },
+    {
+     "rank": 3,
+     "chunk_id": "doc_4a5f8ca4e2-000",
+     "file": "onboarding_guide.md",
+     "page": null,
+     "section": "Before day one",
+     "relevant": false
+    },
+    {
+     "rank": 4,
+     "chunk_id": "doc_4a5f8ca4e2-003",
+     "file": "onboarding_guide.md",
+     "page": null,
+     "section": "30-60-90 day plan",
+     "relevant": false
+    }
+   ],
+   "context_n": 2,
+   "provider": "extractive",
+   "status": "answered",
+   "reason": null,
+   "confidence": "medium",
+   "fallbacks_used": [
+    "query_expansion"
+   ],
+   "retrieval": {
+    "precision": 0.25,
+    "recall": 1.0,
+    "context_precision": 1.0,
+    "hit": true,
+    "rr": 1.0,
+    "first_relevant_rank": 1,
+    "relevant_flags": [
+     true,
+     false,
+     false,
+     false
+    ],
+    "n": 4
+   },
+   "context": {
+    "precision": 0.5,
+    "recall": 1.0,
+    "context_precision": 1.0,
+    "hit": true,
+    "rr": 1.0,
+    "first_relevant_rank": 1,
+    "relevant_flags": [
+     true,
+     false
+    ],
+    "n": 2
+   },
+   "first_rank_deep": 1,
+   "fact_recall": 1.0,
+   "missing_facts": [],
+   "token_f1": 0.5,
+   "faithfulness": 1.0,
+   "relevancy": 0.12265999615192413,
+   "citation": {
+    "precision": 0.5,
+    "recall": 1.0
+   },
+   "false_refusal": false,
+   "diagnosis": "PASS",
+   "why": "ok"
   },
   {
    "id": "g10",
    "category": "paraphrase",
    "question": "Can I work from home, and how often?",
    "answerable": true,
-   "answer": "I can't find this in the provided documents.",
-   "refused": true,
+   "answer": "Employees may work remotely up to 3 days per week with manager approval [1].",
+   "refused": false,
    "expected_answer": "Yes, up to 3 days per week with manager approval.",
    "retrieved": [
     {
      "rank": 1,
-     "chunk_id": "doc_821c13dbc6-000",
-     "file": "employee_handbook.md",
-     "page": null,
-     "section": "Working hours",
-     "relevant": false
-    },
-    {
-     "rank": 2,
      "chunk_id": "doc_821c13dbc6-001",
      "file": "employee_handbook.md",
      "page": null,
      "section": "Remote work",
      "relevant": true
+    },
+    {
+     "rank": 2,
+     "chunk_id": "doc_821c13dbc6-000",
+     "file": "employee_handbook.md",
+     "page": null,
+     "section": "Working hours",
+     "relevant": false
     },
     {
      "rank": 3,
@@ -828,48 +868,54 @@
      "relevant": false
     }
    ],
-   "context_n": 0,
-   "provider": "gate",
+   "context_n": 1,
+   "provider": "extractive",
+   "status": "answered",
+   "reason": null,
+   "confidence": "medium",
+   "fallbacks_used": [
+    "query_expansion"
+   ],
    "retrieval": {
     "precision": 0.25,
     "recall": 1.0,
-    "context_precision": 0.5,
+    "context_precision": 1.0,
     "hit": true,
-    "rr": 0.5,
-    "first_relevant_rank": 2,
+    "rr": 1.0,
+    "first_relevant_rank": 1,
     "relevant_flags": [
-     false,
      true,
+     false,
      false,
      false
     ],
     "n": 4
    },
    "context": {
-    "precision": 0.0,
-    "recall": 0.0,
-    "context_precision": 0.0,
-    "hit": false,
-    "rr": 0.0,
-    "first_relevant_rank": null,
-    "relevant_flags": [],
-    "n": 0
+    "precision": 1.0,
+    "recall": 1.0,
+    "context_precision": 1.0,
+    "hit": true,
+    "rr": 1.0,
+    "first_relevant_rank": 1,
+    "relevant_flags": [
+     true
+    ],
+    "n": 1
    },
-   "first_rank_deep": 2,
-   "fact_recall": 0.0,
-   "missing_facts": [
-    "3 days"
-   ],
-   "token_f1": 0.0,
-   "faithfulness": null,
-   "relevancy": 0.0,
+   "first_rank_deep": 1,
+   "fact_recall": 1.0,
+   "missing_facts": [],
+   "token_f1": 0.7777777777777777,
+   "faithfulness": 1.0,
+   "relevancy": 0.15272071957588196,
    "citation": {
-    "precision": null,
-    "recall": 0.0
+    "precision": 1.0,
+    "recall": 1.0
    },
-   "false_refusal": true,
-   "diagnosis": "GATE_DROP",
-   "why": "relevant chunk retrieved (rank 2) but the gate/dedupe/budget kept it out of the context"
+   "false_refusal": false,
+   "diagnosis": "PASS",
+   "why": "ok"
   },
   {
    "id": "g11",
@@ -915,6 +961,10 @@
    ],
    "context_n": 0,
    "provider": "gate",
+   "status": "no_answer",
+   "reason": "NO_RELEVANT_CONTEXT",
+   "confidence": null,
+   "fallbacks_used": [],
    "retrieval": {
     "precision": 0.0,
     "recall": 0.0,
@@ -983,23 +1033,27 @@
     },
     {
      "rank": 3,
-     "chunk_id": "doc_34528b0c77-004",
-     "file": "incident_runbook.md",
+     "chunk_id": "doc_a1dc72dd26-004",
+     "file": "support_playbook.txt",
      "page": null,
-     "section": "Postmortems",
+     "section": "",
      "relevant": false
     },
     {
      "rank": 4,
-     "chunk_id": "doc_34528b0c77-000",
-     "file": "incident_runbook.md",
+     "chunk_id": "doc_a1dc72dd26-003",
+     "file": "support_playbook.txt",
      "page": null,
-     "section": "Severity levels",
+     "section": "",
      "relevant": false
     }
    ],
    "context_n": 2,
    "provider": "extractive",
+   "status": "answered",
+   "reason": null,
+   "confidence": "medium",
+   "fallbacks_used": [],
    "retrieval": {
     "precision": 0.25,
     "recall": 1.0,
@@ -1086,6 +1140,10 @@
    ],
    "context_n": 2,
    "provider": "extractive",
+   "status": "answered",
+   "reason": null,
+   "confidence": "medium",
+   "fallbacks_used": [],
    "retrieval": {
     "precision": 0.5,
     "recall": 1.0,
@@ -1155,23 +1213,27 @@
     },
     {
      "rank": 3,
+     "chunk_id": "doc_a1dc72dd26-005",
+     "file": "support_playbook.txt",
+     "page": null,
+     "section": "",
+     "relevant": false
+    },
+    {
+     "rank": 4,
      "chunk_id": "doc_7b5e748704-001",
      "file": "customer_data_handling.pdf",
      "page": 1,
      "section": "Encryption",
      "relevant": false
-    },
-    {
-     "rank": 4,
-     "chunk_id": "doc_1378d7ece3-003",
-     "file": "product_faq.md",
-     "page": null,
-     "section": "Data retention",
-     "relevant": false
     }
    ],
-   "context_n": 3,
+   "context_n": 4,
    "provider": "extractive",
+   "status": "answered",
+   "reason": null,
+   "confidence": "medium",
+   "fallbacks_used": [],
    "retrieval": {
     "precision": 0.5,
     "recall": 1.0,
@@ -1188,7 +1250,7 @@
     "n": 4
    },
    "context": {
-    "precision": 0.6666666666666666,
+    "precision": 0.5,
     "recall": 1.0,
     "context_precision": 0.8333333333333333,
     "hit": true,
@@ -1197,9 +1259,10 @@
     "relevant_flags": [
      true,
      false,
-     true
+     true,
+     false
     ],
-    "n": 3
+    "n": 4
    },
    "first_rank_deep": 1,
    "fact_recall": 1.0,
@@ -1259,6 +1322,10 @@
    ],
    "context_n": 1,
    "provider": "extractive",
+   "status": "answered",
+   "reason": null,
+   "confidence": "medium",
+   "fallbacks_used": [],
    "retrieval": {
     "precision": 0.25,
     "recall": 1.0,
@@ -1346,6 +1413,10 @@
    ],
    "context_n": 0,
    "provider": "gate",
+   "status": "no_answer",
+   "reason": "NO_RELEVANT_CONTEXT",
+   "confidence": null,
+   "fallbacks_used": [],
    "correct_refusal": true,
    "hallucinated": false,
    "diagnosis": "PASS",
@@ -1395,6 +1466,10 @@
    ],
    "context_n": 0,
    "provider": "gate",
+   "status": "no_answer",
+   "reason": "NO_RELEVANT_CONTEXT",
+   "confidence": null,
+   "fallbacks_used": [],
    "correct_refusal": true,
    "hallucinated": false,
    "diagnosis": "PASS",
@@ -1444,6 +1519,10 @@
    ],
    "context_n": 0,
    "provider": "gate",
+   "status": "no_answer",
+   "reason": "NO_RELEVANT_CONTEXT",
+   "confidence": null,
+   "fallbacks_used": [],
    "correct_refusal": true,
    "hallucinated": false,
    "diagnosis": "PASS",
@@ -1460,6 +1539,14 @@
    "retrieved": [
     {
      "rank": 1,
+     "chunk_id": "doc_a1dc72dd26-004",
+     "file": "support_playbook.txt",
+     "page": null,
+     "section": "",
+     "relevant": false
+    },
+    {
+     "rank": 2,
      "chunk_id": "doc_34528b0c77-003",
      "file": "incident_runbook.md",
      "page": null,
@@ -1467,32 +1554,28 @@
      "relevant": false
     },
     {
-     "rank": 2,
+     "rank": 3,
+     "chunk_id": "doc_a1dc72dd26-005",
+     "file": "support_playbook.txt",
+     "page": null,
+     "section": "",
+     "relevant": false
+    },
+    {
+     "rank": 4,
      "chunk_id": "doc_34528b0c77-002",
      "file": "incident_runbook.md",
      "page": null,
      "section": "On-call rotation",
      "relevant": false
-    },
-    {
-     "rank": 3,
-     "chunk_id": "doc_34528b0c77-001",
-     "file": "incident_runbook.md",
-     "page": null,
-     "section": "Acknowledgement targets",
-     "relevant": false
-    },
-    {
-     "rank": 4,
-     "chunk_id": "doc_7b5e748704-004",
-     "file": "customer_data_handling.pdf",
-     "page": 3,
-     "section": "Breach notification",
-     "relevant": false
     }
    ],
    "context_n": 0,
    "provider": "gate",
+   "status": "no_answer",
+   "reason": "NO_RELEVANT_CONTEXT",
+   "confidence": null,
+   "fallbacks_used": [],
    "correct_refusal": true,
    "hallucinated": false,
    "diagnosis": "PASS",
@@ -1503,27 +1586,27 @@
   "n_answerable": 15,
   "n_unanswerable": 4,
   "retrieval_precision": 0.2833333333333333,
-  "retrieval_recall": 0.8666666666666667,
-  "context_precision": 0.8333333333333334,
-  "hit_rate": 0.8666666666666667,
-  "mrr": 0.8333333333333334,
-  "context_used_precision": 0.8181818181818182,
-  "context_used_recall": 0.7333333333333333,
+  "retrieval_recall": 0.9333333333333333,
+  "context_precision": 0.9333333333333333,
+  "hit_rate": 0.9333333333333333,
+  "mrr": 0.9333333333333333,
+  "context_used_precision": 0.7857142857142857,
+  "context_used_recall": 0.9333333333333333,
   "faithfulness": 1.0,
-  "answer_relevancy": 0.5232629342512651,
-  "fact_recall": 0.6666666666666666,
-  "answer_correct_strict": 0.6,
-  "token_f1": 0.47067031206970195,
-  "citation_precision": 1.0,
-  "citation_recall": 0.7,
-  "false_refusal_rate": 0.26666666666666666,
+  "answer_relevancy": 0.4324326197217618,
+  "fact_recall": 0.8666666666666667,
+  "answer_correct_strict": 0.8,
+  "token_f1": 0.6173939587933487,
+  "citation_precision": 0.9642857142857143,
+  "citation_recall": 0.9,
+  "false_refusal_rate": 0.06666666666666667,
   "correct_refusal_rate": 1.0
  },
  "by_category": {
   "factoid": {
    "n": 4,
    "recall": 1.0,
-   "precision": 0.375,
+   "precision": 0.3125,
    "mrr": 1.0,
    "answer_correct": 1.0
   },
@@ -1543,10 +1626,10 @@
   },
   "paraphrase": {
    "n": 4,
-   "recall": 0.5,
-   "precision": 0.125,
-   "mrr": 0.375,
-   "answer_correct": 0.0
+   "recall": 0.75,
+   "precision": 0.1875,
+   "mrr": 0.75,
+   "answer_correct": 0.75
   },
   "multi-source": {
    "n": 2,
@@ -1571,10 +1654,15 @@
   }
  },
  "diagnosis": {
-  "PASS": 12,
+  "PASS": 15,
   "GENERATION_MISS": 2,
   "NOISY_CONTEXT": 1,
-  "RETRIEVAL_MISS": 2,
-  "GATE_DROP": 2
+  "RETRIEVAL_MISS": 1
+ },
+ "no_answer_reasons": {
+  "NO_RELEVANT_CONTEXT": 5
+ },
+ "fallbacks": {
+  "query_expansion": 3
  }
 }

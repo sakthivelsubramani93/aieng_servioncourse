@@ -1,0 +1,611 @@
+{
+ "name": "Northwind golden set v2 (19 tune + 12 held-out test)",
+ "knowledge_base": "kb/",
+ "version": 2,
+ "questions": [
+  {
+   "id": "g01",
+   "category": "factoid",
+   "question": "How many days of annual leave do full-time employees get?",
+   "expected_answer": "Full-time employees get 25 days of paid annual leave per calendar year, plus public holidays.",
+   "key_facts": [
+    "25"
+   ],
+   "gold_evidence": [
+    {
+     "file": "employee_handbook.md",
+     "page": null,
+     "quote": "Full-time employees receive 25 days of paid annual leave per calendar year, plus public holidays."
+    }
+   ],
+   "answerable": true,
+   "split": "tune",
+   "filters": {
+    "department": "hr"
+   }
+  },
+  {
+   "id": "g02",
+   "category": "factoid",
+   "question": "What is the daily meal allowance while travelling?",
+   "expected_answer": "The daily meal allowance while travelling is 60 USD.",
+   "key_facts": [
+    "60 usd"
+   ],
+   "gold_evidence": [
+    {
+     "file": "expense_policy.md",
+     "page": null,
+     "quote": "The daily meal allowance while travelling is 60 USD."
+    }
+   ],
+   "answerable": true,
+   "split": "tune"
+  },
+  {
+   "id": "g03",
+   "category": "multi-fact",
+   "question": "How long must a password be, and how often does it expire?",
+   "expected_answer": "Passwords must be at least 14 characters long and expire every 180 days.",
+   "key_facts": [
+    "14 characters",
+    "180 days"
+   ],
+   "gold_evidence": [
+    {
+     "file": "it_security_policy.md",
+     "page": null,
+     "quote": "Passwords must be at least 14 characters long and must not be reused across systems. Passwords expire every 180 days."
+    }
+   ],
+   "answerable": true,
+   "split": "tune",
+   "filters": {
+    "department": "it"
+   }
+  },
+  {
+   "id": "g04",
+   "category": "factoid",
+   "question": "Within how many minutes must the on-call engineer acknowledge a Severity 1 page?",
+   "expected_answer": "Within 5 minutes.",
+   "key_facts": [
+    "5 minutes"
+   ],
+   "gold_evidence": [
+    {
+     "file": "incident_runbook.md",
+     "page": null,
+     "quote": "The on-call engineer must acknowledge a Severity 1 page within 5 minutes and a Severity 2 page within 15 minutes."
+    }
+   ],
+   "answerable": true,
+   "split": "tune",
+   "filters": {
+    "doc_type": "runbook"
+   }
+  },
+  {
+   "id": "g05",
+   "category": "factoid",
+   "question": "What is the API rate limit on the Pro plan?",
+   "expected_answer": "The Pro plan allows 1,000 requests per minute.",
+   "key_facts": [
+    "1000 requests per minute"
+   ],
+   "gold_evidence": [
+    {
+     "file": "product_faq.md",
+     "page": null,
+     "quote": "The Pro plan allows 1,000 requests per minute."
+    }
+   ],
+   "answerable": true,
+   "split": "tune",
+   "filters": {
+    "doc_type": "faq"
+   }
+  },
+  {
+   "id": "g06",
+   "category": "distractor",
+   "question": "How long is customer data retained after a contract ends?",
+   "note": "product_faq.md also says '90 days' (query logs on Pro): a lexical distractor with the same number.",
+   "expected_answer": "Customer data is retained for 90 days after the contract ends so the customer can export it, then permanently deleted (backups purged within a further 35 days).",
+   "key_facts": [
+    "90 days"
+   ],
+   "gold_evidence": [
+    {
+     "file": "customer_data_handling.pdf",
+     "page": 2,
+     "quote": "After a contract ends, customer data is retained for 90 days so that the customer can export it, and is then permanently deleted."
+    }
+   ],
+   "answerable": true,
+   "split": "tune",
+   "filters": {
+    "doc_type": "standard"
+   }
+  },
+  {
+   "id": "g07",
+   "category": "distractor",
+   "question": "Within how many hours must affected customers be notified of a confirmed personal data breach?",
+   "note": "it_security_policy.md says 24 hours for INTERNAL reporting: a distractor.",
+   "expected_answer": "No later than 72 hours after discovery.",
+   "key_facts": [
+    "72 hours"
+   ],
+   "gold_evidence": [
+    {
+     "file": "customer_data_handling.pdf",
+     "page": 3,
+     "quote": "Affected customers must be notified of a confirmed personal data breach without undue delay and no later than 72 hours after discovery."
+    }
+   ],
+   "answerable": true,
+   "split": "tune",
+   "filters": {
+    "doc_type": "standard"
+   }
+  },
+  {
+   "id": "g08",
+   "category": "paraphrase",
+   "question": "How much time off do new parents get?",
+   "note": "No shared wording with the source ('parental leave', 'primary caregivers').",
+   "expected_answer": "Primary caregivers get 18 weeks of fully paid parental leave; secondary caregivers get 6 weeks.",
+   "key_facts": [
+    "18 weeks",
+    "6 weeks"
+   ],
+   "gold_evidence": [
+    {
+     "file": "employee_handbook.md",
+     "page": null,
+     "quote": "Primary caregivers receive 18 weeks of fully paid parental leave and secondary caregivers receive 6 weeks."
+    }
+   ],
+   "answerable": true,
+   "split": "tune"
+  },
+  {
+   "id": "g09",
+   "category": "paraphrase",
+   "question": "What gear does a newcomer receive when they join?",
+   "note": "'gear'/'newcomer' vs 'equipment'/'new hires'.",
+   "expected_answer": "A laptop, a security key, a headset and a monitor stipend of 250 USD.",
+   "key_facts": [
+    "laptop",
+    "security key",
+    "headset",
+    "250 usd"
+   ],
+   "gold_evidence": [
+    {
+     "file": "onboarding_guide.md",
+     "page": null,
+     "quote": "New hires receive a laptop, a security key, a headset and a monitor stipend of 250 USD."
+    }
+   ],
+   "answerable": true,
+   "split": "tune"
+  },
+  {
+   "id": "g10",
+   "category": "paraphrase",
+   "question": "Can I work from home, and how often?",
+   "note": "'work from home' vs 'work remotely'.",
+   "expected_answer": "Yes, up to 3 days per week with manager approval.",
+   "key_facts": [
+    "3 days"
+   ],
+   "gold_evidence": [
+    {
+     "file": "employee_handbook.md",
+     "page": null,
+     "quote": "Employees may work remotely up to 3 days per week with manager approval."
+    }
+   ],
+   "answerable": true,
+   "split": "tune"
+  },
+  {
+   "id": "g11",
+   "category": "paraphrase",
+   "question": "What should I do if I lose my phone?",
+   "note": "Source says 'lost device', 'IT helpdesk'.",
+   "expected_answer": "Report the lost device to the IT helpdesk within 1 hour so sessions can be revoked.",
+   "key_facts": [
+    "1 hour"
+   ],
+   "gold_evidence": [
+    {
+     "file": "it_security_policy.md",
+     "page": null,
+     "quote": "Report a lost device to the IT helpdesk within 1 hour so that sessions can be revoked."
+    }
+   ],
+   "answerable": true,
+   "split": "tune"
+  },
+  {
+   "id": "g12",
+   "category": "multi-fact",
+   "question": "If a Severity 1 incident is not fixed, who gets escalated to and when, and how soon must the status page be updated?",
+   "expected_answer": "Escalate to the engineering manager after 30 minutes and to the CTO after 60 minutes; post a status page update within 15 minutes of declaring the incident.",
+   "key_facts": [
+    "30 minutes",
+    "60 minutes",
+    "15 minutes"
+   ],
+   "gold_evidence": [
+    {
+     "file": "incident_runbook.md",
+     "page": null,
+     "quote": "If a Severity 1 incident is not mitigated within 30 minutes, the on-call engineer escalates to the engineering manager, and after 60 minutes to the CTO. A status page update must be posted within 15 minutes of declaring the incident."
+    }
+   ],
+   "answerable": true,
+   "split": "tune"
+  },
+  {
+   "id": "g13",
+   "category": "multi-source",
+   "question": "Compare how long Pro query logs are kept with how long customer data is kept after a contract ends.",
+   "note": "Needs two sources; both say 90 days.",
+   "expected_answer": "Both are 90 days: Pro query logs are retained 90 days (product FAQ) and customer data is retained 90 days after contract end (data handling standard).",
+   "key_facts": [
+    "90 days"
+   ],
+   "gold_evidence": [
+    {
+     "file": "product_faq.md",
+     "page": null,
+     "quote": "Query logs are retained for 30 days on Starter, 90 days on Pro and 365 days on Enterprise."
+    },
+    {
+     "file": "customer_data_handling.pdf",
+     "page": 2,
+     "quote": "After a contract ends, customer data is retained for 90 days so that the customer can export it, and is then permanently deleted."
+    }
+   ],
+   "answerable": true,
+   "split": "tune",
+   "filters": {
+    "doc_type": [
+     "faq",
+     "standard"
+    ]
+   }
+  },
+  {
+   "id": "g14",
+   "category": "multi-source",
+   "question": "How quickly must a suspected data breach be reported internally versus to customers?",
+   "note": "Two documents, two different deadlines; a good answer gives both and does not mix them up.",
+   "expected_answer": "Internally within 24 hours of discovery (IT security policy); to affected customers no later than 72 hours after discovery (data handling standard).",
+   "key_facts": [
+    "24 hours",
+    "72 hours"
+   ],
+   "gold_evidence": [
+    {
+     "file": "it_security_policy.md",
+     "page": null,
+     "quote": "Any suspected data breach must be reported to the internal security team immediately, and no later than 24 hours after discovery."
+    },
+    {
+     "file": "customer_data_handling.pdf",
+     "page": 3,
+     "quote": "Affected customers must be notified of a confirmed personal data breach without undue delay and no later than 72 hours after discovery."
+    }
+   ],
+   "answerable": true,
+   "split": "tune",
+   "filters": {
+    "doc_type": [
+     "policy",
+     "standard"
+    ]
+   }
+  },
+  {
+   "id": "g15",
+   "category": "multi-fact",
+   "question": "Who has to approve a 6,000 USD expense?",
+   "expected_answer": "The department head, and also the finance director, because it is above 5,000 USD.",
+   "key_facts": [
+    "department head",
+    "finance director"
+   ],
+   "gold_evidence": [
+    {
+     "file": "expense_policy.md",
+     "page": null,
+     "quote": "Expenses above 500 USD need approval from the department head. Expenses above 5,000 USD also require sign-off from the finance director."
+    }
+   ],
+   "answerable": true,
+   "split": "tune"
+  },
+  {
+   "id": "g16",
+   "category": "negative",
+   "answerable": false,
+   "question": "What is the capital of France?",
+   "expected_answer": "REFUSE: nothing in the documents covers this.",
+   "key_facts": [],
+   "gold_evidence": [],
+   "split": "tune",
+   "filters": {
+    "doc_type": "faq"
+   }
+  },
+  {
+   "id": "g17",
+   "category": "negative",
+   "answerable": false,
+   "question": "What is the company policy on bringing pets to the office?",
+   "note": "Shares 'company', 'policy', 'office' with real documents but nothing answers it.",
+   "expected_answer": "REFUSE.",
+   "key_facts": [],
+   "gold_evidence": [],
+   "split": "tune"
+  },
+  {
+   "id": "g18",
+   "category": "hard-negative",
+   "answerable": false,
+   "question": "Does the Enterprise plan include on-premise deployment?",
+   "note": "The FAQ discusses Enterprise at length but says nothing about deployment options.",
+   "expected_answer": "REFUSE (the FAQ does not say).",
+   "key_facts": [],
+   "gold_evidence": [],
+   "split": "tune",
+   "filters": {
+    "doc_type": "faq"
+   }
+  },
+  {
+   "id": "g19",
+   "category": "negative",
+   "answerable": false,
+   "question": "What is the salary band for a senior engineer?",
+   "note": "HR-flavoured question about content that is not in the knowledge base.",
+   "expected_answer": "REFUSE.",
+   "key_facts": [],
+   "gold_evidence": [],
+   "split": "tune"
+  },
+  {
+   "id": "h01",
+   "category": "factoid",
+   "question": "Within how many days of purchase can a customer ask for a refund on an annual plan?",
+   "expected_answer": "Within 14 days of the initial purchase.",
+   "key_facts": [
+    "14 days"
+   ],
+   "gold_evidence": [
+    {
+     "file": "support_playbook.txt",
+     "page": null,
+     "quote": "Customers may request a refund within 14 days of the initial purchase of an annual plan."
+    }
+   ],
+   "filters": {
+    "doc_type": "playbook"
+   },
+   "answerable": true,
+   "split": "test"
+  },
+  {
+   "id": "h02",
+   "category": "factoid",
+   "question": "Who must approve refunds above 2,000 USD?",
+   "expected_answer": "The support director.",
+   "key_facts": [
+    "support director"
+   ],
+   "gold_evidence": [
+    {
+     "file": "support_playbook.txt",
+     "page": null,
+     "quote": "Refunds above 2,000 USD must be approved by the support director."
+    }
+   ],
+   "filters": {
+    "doc_type": "playbook"
+   },
+   "answerable": true,
+   "split": "test"
+  },
+  {
+   "id": "h03",
+   "category": "multi-fact",
+   "question": "What service credit do Pro customers get if uptime falls below 99 percent, and how long do they have to ask for it?",
+   "expected_answer": "25 percent of that month's fee, and the customer must request it within 30 days of the end of the affected month.",
+   "key_facts": [
+    "25 percent",
+    "30 days"
+   ],
+   "gold_evidence": [
+    {
+     "file": "support_playbook.txt",
+     "page": null,
+     "quote": "If uptime falls below 99.0 percent the credit is 25 percent."
+    },
+    {
+     "file": "support_playbook.txt",
+     "page": null,
+     "quote": "the customer must request them within 30 days of the end of the affected month."
+    }
+   ],
+   "filters": {
+    "doc_type": "playbook"
+   },
+   "answerable": true,
+   "split": "test"
+  },
+  {
+   "id": "h04",
+   "category": "factoid",
+   "question": "How long does a P1 ticket wait for a first response?",
+   "expected_answer": "A P1 ticket gets a first response within 1 hour.",
+   "key_facts": [
+    "1 hour"
+   ],
+   "gold_evidence": [
+    {
+     "file": "support_playbook.txt",
+     "page": null,
+     "quote": "A P1 ticket, meaning the service is unavailable for the customer, gets a first response within 1 hour."
+    }
+   ],
+   "filters": {
+    "doc_type": "playbook"
+   },
+   "answerable": true,
+   "split": "test"
+  },
+  {
+   "id": "h05",
+   "category": "paraphrase",
+   "question": "When may an agent close a ticket if the customer stops replying?",
+   "expected_answer": "After 5 days without a reply, with a reminder sent on day 3.",
+   "key_facts": [
+    "5 days",
+    "day 3"
+   ],
+   "gold_evidence": [
+    {
+     "file": "support_playbook.txt",
+     "page": null,
+     "quote": "A tier 1 agent may close a ticket only after the customer confirms the problem is solved, or after 5 days without a reply from the customer, and a reminder must be sent on day 3 of that waiting period."
+    }
+   ],
+   "answerable": true,
+   "split": "test"
+  },
+  {
+   "id": "h06",
+   "category": "paraphrase",
+   "question": "What should an agent do if a customer pastes their password into a ticket?",
+   "expected_answer": "Redact it from the ticket immediately and ask the customer to rotate the password.",
+   "key_facts": [
+    "redact",
+    "rotate"
+   ],
+   "gold_evidence": [
+    {
+     "file": "support_playbook.txt",
+     "page": null,
+     "quote": "If a customer pastes a password into a ticket by mistake, the agent redacts it from the ticket immediately and asks the customer to rotate the password."
+    }
+   ],
+   "answerable": true,
+   "split": "test"
+  },
+  {
+   "id": "h07",
+   "category": "paraphrase",
+   "question": "Is there a cap on how many unused holiday days I can roll into next year?",
+   "expected_answer": "Up to 5 unused days can be carried over and must be used by 31 March.",
+   "key_facts": [
+    "5",
+    "31 march"
+   ],
+   "gold_evidence": [
+    {
+     "file": "employee_handbook.md",
+     "page": null,
+     "quote": "Up to 5 unused days can be carried over to the next year and must be used by 31 March."
+    }
+   ],
+   "answerable": true,
+   "split": "test"
+  },
+  {
+   "id": "h08",
+   "category": "paraphrase",
+   "question": "How many tickets must a new support agent watch before working alone?",
+   "expected_answer": "10 tickets.",
+   "key_facts": [
+    "10 tickets"
+   ],
+   "gold_evidence": [
+    {
+     "file": "support_playbook.txt",
+     "page": null,
+     "quote": "New support agents shadow 10 tickets before they handle tickets on their own."
+    }
+   ],
+   "answerable": true,
+   "split": "test"
+  },
+  {
+   "id": "h09",
+   "category": "paraphrase",
+   "question": "How often do I have to change my login password?",
+   "expected_answer": "Passwords expire every 180 days.",
+   "key_facts": [
+    "180 days"
+   ],
+   "gold_evidence": [
+    {
+     "file": "it_security_policy.md",
+     "page": null,
+     "quote": "Passwords expire every 180 days."
+    }
+   ],
+   "answerable": true,
+   "split": "test"
+  },
+  {
+   "id": "h10",
+   "category": "multi-source",
+   "question": "How fast must on-call acknowledge a Severity 1 page, and how soon must the status page be updated after declaring the incident?",
+   "expected_answer": "Acknowledge within 5 minutes; post the status page update within 15 minutes of declaring the incident.",
+   "key_facts": [
+    "5 minutes",
+    "15 minutes"
+   ],
+   "gold_evidence": [
+    {
+     "file": "incident_runbook.md",
+     "page": null,
+     "quote": "The on-call engineer must acknowledge a Severity 1 page within 5 minutes and a Severity 2 page within 15 minutes."
+    },
+    {
+     "file": "incident_runbook.md",
+     "page": null,
+     "quote": "A status page update must be posted within 15 minutes of declaring the incident."
+    }
+   ],
+   "answerable": true,
+   "split": "test"
+  },
+  {
+   "id": "h11",
+   "category": "hard-negative",
+   "answerable": false,
+   "question": "What is the refund policy for hardware purchases?",
+   "note": "Refunds are covered, but only for annual plans; nothing about hardware.",
+   "expected_answer": "REFUSE.",
+   "key_facts": [],
+   "gold_evidence": [],
+   "split": "test"
+  },
+  {
+   "id": "h12",
+   "category": "negative",
+   "answerable": false,
+   "question": "How many stock options do new hires receive?",
+   "expected_answer": "REFUSE.",
+   "key_facts": [],
+   "gold_evidence": [],
+   "split": "test"
+  }
+ ]
+}
