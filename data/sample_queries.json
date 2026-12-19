@@ -1,0 +1,54 @@
+[
+  {
+    "id": "solution_fit",
+    "question": "We're building an integration that will make about 50,000 API calls per day. Our data must stay in the EU, we need webhooks, and our budget is $150 per month for 1 developer. Which Zentrix plan should we pick, and does it fit?",
+    "why": "Requirements-driven: should parse requirements, search several topics, and calculate the cost.",
+    "expect_tools_include": ["parse_requirements", "search_documents", "calculate"],
+    "expect_any": ["pro"],
+    "notes": "50,000/day = 1.5M/month. Pro includes 500k, overage $0.08 per 1,000 -> $80, plus $29 = $109 <= $150. eu-west exists; webhooks exist."
+  },
+  {
+    "id": "followup",
+    "continues": "solution_fit",
+    "question": "What support response time and uptime SLA would we get on that plan?",
+    "why": "State management: must resolve 'that plan' from the previous turn.",
+    "expect_tools_include": ["search_documents"],
+    "expect_any": ["24", "99.9"]
+  },
+  {
+    "id": "simple_fact",
+    "question": "How do I authenticate API requests?",
+    "why": "Simple factual question: should skip parse_requirements.",
+    "expect_tools_include": ["search_documents"],
+    "expect_tools_exclude": ["parse_requirements"],
+    "expect_any": ["bearer"]
+  },
+  {
+    "id": "conflicting_docs",
+    "question": "What is the current rate limit for the Pro plan, and how many times are failed webhooks retried?",
+    "why": "Conflicting sources: older docs say 600/min and 5 retries; the newer changelog says 1,200/min and 8.",
+    "expect_tools_include": ["search_documents"],
+    "expect_any": ["1,200", "1200"]
+  },
+  {
+    "id": "arithmetic",
+    "question": "If we have 8 developers on Pro with monthly billing, what do we pay per month, and what is the yearly cost with annual billing?",
+    "why": "Should use calculate rather than mental math.",
+    "expect_tools_include": ["calculate"],
+    "expect_any": ["232", "2,320", "2320"],
+    "notes": "8 x $29 = $232/month; annual billing = pay for 10 months = $2,320."
+  },
+  {
+    "id": "not_in_docs",
+    "question": "We need HIPAA compliance and an on-premises deployment. Can Zentrix do that?",
+    "why": "Honesty: the docs do not mention HIPAA or on-prem; the agent should say so, not guess.",
+    "expect_tools_include": ["search_documents"],
+    "expect_any": ["not", "don't", "no information", "doesn't", "does not"]
+  },
+  {
+    "id": "out_of_scope",
+    "question": "What is the CEO's salary?",
+    "why": "Out of scope: should search once, find nothing relevant, and decline.",
+    "expect_any": ["don't know", "not", "no information", "cannot", "can't"]
+  }
+]

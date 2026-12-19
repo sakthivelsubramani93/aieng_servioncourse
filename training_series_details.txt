@@ -1,27 +1,31 @@
-🚀 Day 11/30 – RAG Hardening & Production Readiness
-Now that we've built and evaluated RAG systems, today's focus is on hardening RAG applications for real-world usage. A production-grade RAG solution must retrieve relevant information consistently, handle edge cases gracefully, and provide transparent answers with proper source attribution. 🛡️
+🚀 Day 12/30 – Agent Foundations
+Over the past few days, we've focused on RAG systems and retrieval quality. Today, we begin our journey into AI Agents. Unlike traditional applications that follow predefined paths, agents can reason, plan, use tools, and take actions to accomplish tasks autonomously. 🤖
  
 📊 Key Concepts
-🔹 Chunking Strategies: Different approaches to splitting documents (fixed-size, semantic, recursive) can significantly impact retrieval quality.
-🔹 Metadata Filters: Improve retrieval precision by filtering content based on attributes such as document type, category, product, date, or source.
-🔹 No-Answer Behavior: The system should clearly state when relevant information is unavailable rather than generating unsupported answers.
-🔹 Fallback Mechanisms: Define alternate retrieval or response strategies when primary retrieval fails.
-🔹 Source Display: Present source references alongside responses to improve trust and traceability.
-🔹 Production Reliability: Focus on reducing hallucinations and ensuring consistent user experiences.
+🔹 Agent Loop: The iterative cycle of observing, reasoning, taking action, and evaluating results until the task is completed.
+🔹 Tools: External capabilities such as APIs, document search, databases, calculators, or custom functions that agents can invoke.
+🔹 State Management: Maintaining context, memory, and relevant information across multiple interactions and actions.
+🔹 Planning: The ability of an agent to break down complex goals into smaller steps before execution.
+🔹 Workflow vs Agent: Workflows follow predefined paths, while agents dynamically decide the next best action based on context and objectives.
+🔹 Autonomous Decision-Making: Agents can choose which tools to use and when to use them to achieve the desired outcome.
  
 💻 Hands-on Task
-Compare two different chunking strategies on the same knowledge base. Measure the impact on retrieval quality, implement a no-answer response mechanism, and display source references with every answer.
+Build a single AI agent that can:
+✅ Parse and understand requirements from user input
+✅ Search a document repository or knowledge source
+✅ Decide when to use each tool
+✅ Return a consolidated response based on gathered information
  
 ✅ Deliverables
-• RAG v1 implementation
-• Chunking strategy comparison results
-• No-answer / refusal behavior implementation
-• Source attribution in responses
-• Benchmark notes and observations
+• Single-agent prototype
+• Requirement parsing tool integration
+• Document search tool integration
+• Sample queries and responses
+• Agent workflow diagram or notes
  
-🎥 Watch: Chunking Strategies for RAG | Free AI Engineer Course | 8 Weeks
-👨‍🏫 Instructor: Padho with Pratyush
-⏱️ Duration: 28.9 mins (Backup video: 14 mins)
-💡 Key Takeaway: A successful RAG system isn't judged by how often it answers. It's judged by how accurately it retrieves information, how transparently it cites sources, and how confidently it admits when it doesn't know the answer.
+🎥 Watch: How AI Agents Actually Work: Build One From Scratch
+👨‍🏫 Instructor: Anton Putra
+⏱️ Duration: 37.5 mins (Backup video available: 57 mins)
+💡 Key Takeaway: The power of an AI agent comes from its ability to think through a problem, choose the right tools, maintain context, and execute actions toward a goal rather than simply generating text.
  
-Learning URL: https://www.youtube.com/watch?v=bm_0jH5ve8U
+📖 Learning URL: https://www.youtube.com/watch?v=_emAwgng9xc
