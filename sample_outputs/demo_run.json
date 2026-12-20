@@ -1,0 +1,86 @@
+[
+  {
+    "scenario": "1. Retry then success (validation fails once, refine widens retrieval)",
+    "query": "Explain how state, nodes, edges and conditional routing work together in a LangGraph workflow.",
+    "status": "success",
+    "attempts": 2,
+    "topics": [
+      "state",
+      "nodes",
+      "edges",
+      "conditional",
+      "routing"
+    ],
+    "trace": [
+      "intake: topics=['state', 'nodes', 'edges', 'conditional', 'routing']",
+      "retrieve: k=2 boost=[] -> ['kb-conditional', 'kb-nodes']",
+      "draft: attempt 1/3 written (53 words)",
+      "validate: FAIL score=0.6 issues=['Completeness: draft does not cover: state.']",
+      "refine: boost=['state'], top_k 2 -> 4",
+      "retrieve: k=4 boost=['state'] -> ['kb-state', 'kb-conditional', 'kb-nodes', 'kb-edges']",
+      "draft: attempt 2/3 written (94 words)",
+      "validate: PASS score=1.0",
+      "finalize: validated answer returned"
+    ],
+    "final_answer": "Based on the retrieved sources:\n- State is a shared typed schema, usually a TypedDict, that every step reads from and writes partial updates to. [kb-state]\n- Conditional edges call a routing function after a step runs and use its returned label to choose the next step dynamically. [kb-conditional]\n- Nodes are plain Python functions that take the shared data as input and return a dictionary with the keys they want to update. [kb-nodes]\n- Edges connect steps and decide which one runs next; a normal edge always leads to a fixed target. [kb-edges]"
+  },
+  {
+    "scenario": "2. First-pass success (validation passes immediately)",
+    "query": "What is a StateGraph?",
+    "status": "success",
+    "attempts": 1,
+    "topics": [
+      "stategraph"
+    ],
+    "trace": [
+      "intake: topics=['stategraph']",
+      "retrieve: k=2 boost=[] -> ['kb-stategraph']",
+      "draft: attempt 1/3 written (29 words)",
+      "validate: PASS score=1.0",
+      "finalize: validated answer returned"
+    ],
+    "final_answer": "Based on the retrieved sources:\n- A StateGraph is the core LangGraph class that defines a workflow as a graph whose nodes read and update a shared object. [kb-stategraph]"
+  },
+  {
+    "scenario": "3. Fallback (nothing relevant exists, retry limit reached)",
+    "query": "Explain vector database sharding strategies and quantum encryption.",
+    "status": "fallback",
+    "attempts": 3,
+    "topics": [
+      "vector",
+      "database",
+      "sharding",
+      "strategies",
+      "quantum",
+      "encryption"
+    ],
+    "trace": [
+      "intake: topics=['vector', 'database', 'sharding', 'strategies', 'quantum', 'encryption']",
+      "retrieve: k=2 boost=[] -> []",
+      "draft: attempt 1/3 written (13 words)",
+      "validate: FAIL score=0 issues=['Relevance: no relevant documents were retrieved.', 'Completeness: draft does not cover: vector, database, sharding, strategies, quantum, encryption.', 'Grounding: draft contains no source citations.', 'Length: draft is shorter than 15 words.']",
+      "refine: boost=['vector', 'database', 'sharding', 'strategies', 'quantum', 'encryption'], top_k 2 -> 4",
+      "retrieve: k=4 boost=['vector', 'database', 'sharding', 'strategies', 'quantum', 'encryption'] -> []",
+      "draft: attempt 2/3 written (13 words)",
+      "validate: FAIL score=0 issues=['Relevance: no relevant documents were retrieved.', 'Completeness: draft does not cover: vector, database, sharding, strategies, quantum, encryption.', 'Grounding: draft contains no source citations.', 'Length: draft is shorter than 15 words.']",
+      "refine: boost=['vector', 'database', 'sharding', 'strategies', 'quantum', 'encryption'], top_k 4 -> 6",
+      "retrieve: k=6 boost=['vector', 'database', 'sharding', 'strategies', 'quantum', 'encryption'] -> []",
+      "draft: attempt 3/3 written (13 words)",
+      "validate: FAIL score=0 issues=['Relevance: no relevant documents were retrieved.', 'Completeness: draft does not cover: vector, database, sharding, strategies, quantum, encryption.', 'Grounding: draft contains no source citations.', 'Length: draft is shorter than 15 words.']",
+      "fallback: retry limit reached, returning partial answer with caveats"
+    ],
+    "final_answer": "I could not produce a fully verified answer after 3 attempt(s).\n\nBest partial draft:\nI could not find supporting information in the knowledge base for this request.\n\nUnresolved issues: Relevance: no relevant documents were retrieved. Completeness: draft does not cover: vector, database, sharding, strategies, quantum, encryption. Grounding: draft contains no source citations. Length: draft is shorter than 15 words."
+  },
+  {
+    "scenario": "4. Clarification (request has no usable content)",
+    "query": "hi there",
+    "status": "needs_clarification",
+    "attempts": 0,
+    "topics": [],
+    "trace": [
+      "intake: no usable topics found -> ask for clarification",
+      "clarify: asked the user for more detail"
+    ],
+    "final_answer": "I could not understand what you need. Please describe your question with a bit more detail."
+  }
+]

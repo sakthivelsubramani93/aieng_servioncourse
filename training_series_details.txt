@@ -1,31 +1,35 @@
-🚀 Day 12/30 – Agent Foundations
-Over the past few days, we've focused on RAG systems and retrieval quality. Today, we begin our journey into AI Agents. Unlike traditional applications that follow predefined paths, agents can reason, plan, use tools, and take actions to accomplish tasks autonomously. 🤖
+Hello Everyone, Good Morning!
+ 
+🚀 Day 13/30 – LangGraph Basics: State, Nodes, Edges & Conditional Routing
+ 
+Yesterday, we explored AI Agent Foundations and built a single-agent prototype. Today's focus is on LangGraph, a framework for building structured, stateful AI agent workflows. We'll learn how to connect multiple processing steps, manage state, and control execution using conditional routing. 🤖
  
 📊 Key Concepts
-🔹 Agent Loop: The iterative cycle of observing, reasoning, taking action, and evaluating results until the task is completed.
-🔹 Tools: External capabilities such as APIs, document search, databases, calculators, or custom functions that agents can invoke.
-🔹 State Management: Maintaining context, memory, and relevant information across multiple interactions and actions.
-🔹 Planning: The ability of an agent to break down complex goals into smaller steps before execution.
-🔹 Workflow vs Agent: Workflows follow predefined paths, while agents dynamically decide the next best action based on context and objectives.
-🔹 Autonomous Decision-Making: Agents can choose which tools to use and when to use them to achieve the desired outcome.
+🔹 StateGraph: The foundation of LangGraph that defines how information flows and changes throughout an agent workflow.
+🔹 Nodes: Individual processing steps that perform specific tasks, such as retrieving information, generating responses, or validating outputs.
+🔹 Edges: Connections between nodes that determine the execution flow.
+🔹 Conditional Routing: Enables dynamic decision-making by directing execution to different nodes based on conditions or results.
+🔹 State Management: Maintains and updates shared information across different stages of the workflow.
+🔹 Workflow Orchestration: Coordinates multiple tasks in a structured sequence to ensure predictable and reliable execution.
  
 💻 Hands-on Task
-Build a single AI agent that can:
-✅ Parse and understand requirements from user input
-✅ Search a document repository or knowledge source
-✅ Decide when to use each tool
-✅ Return a consolidated response based on gathered information
+Build a LangGraph workflow with the following stages:
+✅ Intake: Accept and understand user requirements.
+✅ Retrieve: Search relevant documents or knowledge sources.
+✅ Draft: Generate a response using the retrieved information.
+✅ Validate: Verify the generated response for accuracy, completeness, and relevance.
+Additionally, implement conditional routing to handle validation failures and retry or refine responses when necessary.
  
 ✅ Deliverables
-• Single-agent prototype
-• Requirement parsing tool integration
-• Document search tool integration
-• Sample queries and responses
-• Agent workflow diagram or notes
+• Functional LangGraph workflow
+• StateGraph implementation with nodes and edges
+• Conditional routing logic
+• Sample execution results
+• Workflow diagram or implementation notes
  
-🎥 Watch: How AI Agents Actually Work: Build One From Scratch
-👨‍🏫 Instructor: Anton Putra
-⏱️ Duration: 37.5 mins (Backup video available: 57 mins)
-💡 Key Takeaway: The power of an AI agent comes from its ability to think through a problem, choose the right tools, maintain context, and execute actions toward a goal rather than simply generating text.
+🎥 Watch: LangGraph Tutorial - State, Nodes and Edges | Chapter 11
+👨‍🏫 Instructor: Ease With Data
+⏱️ Duration: 33 mins (Backup video available: 12 mins)
+💡 Key Takeaway: Building intelligent AI agents is not just about giving them tools. It's about creating structured workflows that manage state, coordinate actions, and make decisions reliably. LangGraph provides the foundation for building controllable and scalable agentic AI systems.
  
-📖 Learning URL: https://www.youtube.com/watch?v=_emAwgng9xc
+Learning URL: https://www.youtube.com/watch?v=3icd7_-NF9Y
