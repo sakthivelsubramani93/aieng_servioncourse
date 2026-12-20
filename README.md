@@ -1,85 +1,63 @@
-# fde-day15-MCP-Fundamentals
+# Day 16 - Local MCP server with two read-only tools (Python, FastMCP)
 
-**Day 15/30 - AI Engineer (FDE) journey: MCP Fundamentals (Model Context Protocol)**
+A local Model Context Protocol server over **stdio** exposing:
 
-Hands-on study of the MCP **Host -> Client -> Server** architecture: run a sandboxed MCP server locally, connect a client,
-explore **tools / resources / prompts**, execute tool calls, watch the real JSON-RPC messages, and put a **host with a safety policy** in front of it.
+| Tool | What it does | Required args | Optional args |
+|---|---|---|---|
+| `search_documents` | BM25 keyword search over a local knowledge base (8 policy/runbook/FAQ files from Day 11). Returns file, section, score, passage. | `query` (1-300 chars) | `top_k` (1-10, default 3), `document` (bare filename) |
+| `get_checklist` | Returns a checklist for a scenario (`onboarding`, `incident_response`, `expense_report`, `security_review`), extended by requirement tags (e.g. `remote`, `travel`, `customer-data`). | `scenario` | `requirements` (list, max 10 tags) |
 
-> **Heads-up: MCP changed in 2026.** The current spec revision (**2026-07-28**) is *stateless*: no `initialize` handshake, every request
-> carries its protocol version in `_meta`, and `server/discover` replaces the handshake. The official Python SDK is now **v2**
-> (`FastMCP` -> `MCPServer`, one `Client` object). Most tutorials still teach the older handshake model, so this project implements and compares **both eras**.
+Both tools carry MCP annotations `readOnlyHint=true, destructiveHint=false` and a plain-language description (visible to the model).
 
-## Project layout
-
-```
-fde-day15-MCP-Fundamentals/
-├── mcp_lab/
-│   ├── capabilities.py   # the sandbox server's tools / resources / prompts + safety checks (no protocol code)
-│   ├── server_raw.py     # MCP server FROM SCRATCH (stdlib): modern + legacy eras over stdio
-│   ├── client_raw.py     # MCP client FROM SCRATCH: subprocess, probe -> fallback, wire log
-│   ├── host.py           # HOST: many servers, namespaced catalog, allow-list, human approval, OpenAI tool schemas
-│   ├── planner.py        # rule-based stand-in for the LLM (so the host loop runs offline)
-│   ├── server_sdk.py     # the same server with the OFFICIAL SDK v2          (not executed where this was authored)
-│   ├── client_sdk.py     # the same client with the OFFICIAL SDK v2          (not executed where this was authored)
-│   ├── launch.py         # helpers to start this repo's servers
-│   └── demo.py           # end-to-end run -> sample_outputs/
-├── sandbox/docs/         # the only files the server may read
-├── notebook/Day15_MCP_Fundamentals.ipynb   # self-contained Google Colab notebook
-├── docs/
-│   ├── mcp_architecture.md     # architecture note + Host/Client/Server diagrams (Mermaid)
-│   ├── local_server_setup.md   # how to run/inspect/connect the server
-│   └── observations.md         # key observations and learnings
-├── sample_outputs/       # demo_run.md, wire_modern.jsonl, wire_legacy.jsonl
-├── tests/test_mcp_lab.py # 40 tests (real subprocesses over real pipes)
-└── scripts/build_notebook.py
-```
-
-## Quick start (no installs needed)
-
+## Quick start
 ```bash
-python -m mcp_lab.demo --save          # full walkthrough; writes sample_outputs/
-python -m unittest discover -s tests -v
+pip install -r requirements.txt          # mcp>=1.2,<2  (see note below), pydantic, pytest
+python client/run_client.py              # real MCP client <-> server over stdio, writes outputs/sample_outputs.txt
+python -m pytest -q tests                # 44 tests
+```
+Or open `notebook/day16_mcp_server_colab.ipynb` in Google Colab and Run all (it writes all files itself).
+
+**SDK version note:** `mcp` 2.x renamed `FastMCP` to `MCPServer`. This project uses the 1.x API (`from mcp.server.fastmcp import FastMCP`), which is what most tutorials/the course use, so `requirements.txt` pins `mcp<2`. Tested with mcp 1.30.0, Python 3.13.
+
+## Layout
+```
+server/mcp_server.py   FastMCP server: tool schemas, descriptions, annotations (stdio)
+server/core.py         BM25 index, checklist builder, all validation (no MCP imports)
+client/mcp_client.py   reusable stdio client helper (official SDK ClientSession)
+client/run_client.py   demo + error cases + read-only hash proof -> outputs/sample_outputs.txt
+data/kb/               knowledge base (.md/.txt)         data/checklists.json  checklist templates
+tests/                 test_core.py (unit) + test_mcp_e2e.py (real client + real server subprocess)
+outputs/               sample_outputs.txt (real run), test_results.txt
+notebook/              Colab notebook
 ```
 
-Talk to the server by hand:
+## Setup notes: connecting a host
+Use absolute paths. stdout is the protocol channel, so the server logs only to stderr.
+- **Claude Code:** `claude mcp add northwind-knowledge -- python3 -I /ABS/PATH/server/mcp_server.py`
+- **Claude Desktop** (`claude_desktop_config.json`):
+  `{"mcpServers": {"northwind-knowledge": {"command": "python3", "args": ["-I", "/ABS/PATH/server/mcp_server.py"]}}}`
+  (if the system python lacks `mcp`, point `command` at the venv's python.)
+- **MCP Inspector:** `npx @modelcontextprotocol/inspector python3 server/mcp_server.py`
 
-```bash
-echo '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}' | python -m mcp_lab.server_raw
-```
+## Validation (two layers)
+1. **Schema layer (pydantic via FastMCP):** required `query`/`scenario`, types, `top_k` 1-10, query length 1-300, max 10 requirements. Visible in `tools/list` as JSON Schema (`required`, `minLength`, `maximum`...).
+2. **Semantic layer (`core.py`):** blank/whitespace query, stopword-only query, unknown scenario/document (error lists valid values), path traversal (`../`, `/`, `\`) rejected - `document` is checked against an allow-list of indexed filenames anyway.
+Every failure becomes an MCP tool result with `isError=true` and a readable message; the server keeps running. Unknown requirement tags are *not* errors: they are returned in `requirements_ignored`. No match is *not* an error: `results: []`.
 
-Official SDK variant (Python 3.11+): `pip install "mcp[cli]"` then `python -m mcp_lab.client_sdk`, or `mcp dev mcp_lab/server_sdk.py` for the Inspector.
-A trusted **reference server** from the MCP project: `python -m mcp_lab.client_sdk --reference-time` (needs `uv`). Details in `docs/local_server_setup.md`.
+## Read-only verification
+- `outputs/sample_outputs.txt`: SHA-256 of all 9 files under `data/` before and after 5 good + 13 bad calls (plus a final health call): identical.
+- `tests/test_mcp_e2e.py` repeats the hash check; `test_core_has_no_write_apis` fails if the source contains write/delete/subprocess APIs; another test asserts no tool name contains write/delete/update/create/save.
+- Honest caveat: the "no write APIs" test is a source grep (a guard rail, not a sandbox). The real guarantee is that the code only ever reads files. Running the server under an OS user without write permission on `data/` would enforce it.
 
-## Google Colab
+## Results (from real runs, see outputs/)
+- 44 tests passed (unit + real stdio client).
+- 2 tools discovered via `tools/list`; both called successfully via `tools/call`.
+- 13 invalid calls (missing/empty/oversized/wrong-type args, bad enum, path traversal, unknown tool) all returned errors; a normal call right after still worked.
 
-Upload `notebook/Day15_MCP_Fundamentals.ipynb` and **Run all**. Sections 1-10 are standard-library only; sections 11-12 (official SDK + reference server) are optional.
-
-## What the demo shows
-
-| Part | What you see |
-|---|---|
-| 1. Modern session | `server/discover` probe, tools/resources/templates/prompts discovery, 4 tool calls with raw wire messages, resource reads, a prompt |
-| 2. Legacy server | the client probes, gets "method not found", falls back to `initialize` + `notifications/initialized`; same tools, different session mechanics |
-| 3. Host | two servers (one per era) in one namespaced catalog; read-only tools run automatically, writes need a human (one approved, one denied); an allow-list blocks an unknown tool |
-| 4. Errors and safety | tool errors (`isError`) vs protocol errors; code injection, path traversal, absolute paths, bad arguments, version mismatch all handled |
-
-## Deliverables checklist
-
-- [x] **MCP architecture note** - `docs/mcp_architecture.md`
-- [x] **Host/Client/Server interaction diagram** - Mermaid diagrams in `docs/mcp_architecture.md` (architecture + modern and legacy sequence diagrams); ASCII version in the notebook
-- [x] **Local MCP server setup details** - `docs/local_server_setup.md`
-- [x] **Sample tool execution results** - `sample_outputs/demo_run.md` (+ raw wire logs)
-- [x] **Key observations and learnings** - `docs/observations.md`
-- [x] Google Colab notebook - `notebook/`
-
-## What was verified, and what was not
-
-* **Verified** (run in the authoring sandbox): the from-scratch server, client and host over real subprocess pipes in both protocol eras, the demo, all 40 tests, and every runnable notebook cell.
-* **Not executed** there (no network access to install packages): `server_sdk.py`, `client_sdk.py`, notebook sections 11-12, and the reference-server step.
-  They were written from the official Python SDK v2 documentation and syntax-checked only. Please run them once and check `mcp version` if an import fails.
-* The error codes and `resultType` / cache fields in the teaching server follow the spec pages and implementation notes consulted; use the spec schema as the source of truth for production.
-
-## Ideas to extend
-
-Streamable HTTP + OAuth for a remote server · drive `MCPHost` with a real LLM via `host.to_openai_tools()` · plug the approval step into the Day 14 LangGraph `interrupt()` checkpoint ·
-multi-round-trip ("input required") tools · `subscriptions/listen` for changing resources · try the MCP Inspector against both servers.
+## Honest limits
+- **Not tested inside Claude Desktop or a model-driven host.** I tested with the official MCP Python client over stdio and verified `claude mcp add` accepts the command, but its health check needs an interactive folder-trust step I could not do here, so no LLM actually chose and called these tools in my testing.
+- Search is keyword BM25, not semantic: paraphrases without shared words can miss, and short passages can outrank the best one (e.g. "password length" ranks a support-playbook paragraph above the security policy's Passwords section in my run). Fine for a demo; Day 9/11's hybrid retrieval would fix it.
+- The index is built once at server start; if you edit `data/kb/`, restart the server.
+- Checklist items are marked `origin: kb` (derived by hand from the KB documents) or `template-addition` (generic extras, 3 of them). They are not generated on the fly by an LLM, and I did not re-verify them against future edits of the KB.
+- stdio only (no HTTP/SSE transport, no auth).
+- Company data is the fictional "Northwind" sample from Day 11 (the PDF was converted to markdown text).

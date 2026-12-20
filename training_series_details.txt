@@ -1,37 +1,36 @@
-🚀 Day 15/30 – MCP Fundamentals (Model Context Protocol)
+🚀 Day 16/30 – MCP Tool Integration: Building MCP Servers with Python
  
-Yesterday, we explored Human-in-the-Loop AI Agents and implemented approval checkpoints using LangGraph. Today, we're moving into Model Context Protocol (MCP), an important concept in modern AI engineering that enables AI agents to connect with external tools, data sources, and services through a standardized interface. 🤖
+Yesterday, we explored MCP fundamentals and understood how MCP hosts, clients, and servers communicate. Today's focus is on building an MCP server using Python, exposing tools through standardized interfaces, and implementing input validation to ensure secure and reliable AI agent integrations. 🤖
  
 📊 Key Concepts
-🔹 Model Context Protocol (MCP): An open standard that enables AI applications to securely connect with external tools, resources, and systems.
-🔹 MCP Host: The AI application that manages connections to MCP servers and coordinates interactions.
-🔹 MCP Client: The component within the host that establishes and maintains communication with an MCP server.
-🔹 MCP Server: Exposes tools, resources, and prompts that AI applications can discover and use.
-🔹 MCP Tools: Functions that allow AI agents to perform actions such as searching documents, querying databases, or calling APIs.
-🔹 MCP Resources: Structured access to information such as files, documents, and application data.
-🔹 MCP Prompts: Reusable prompt templates that help standardize interactions and workflows.
-🔹 MCP Architecture: Understanding how hosts, clients, and servers communicate to enable standardized AI integrations.
+🔹 Python MCP SDK: A Python library that helps developers build MCP servers and clients to integrate AI applications with external tools.
+🔹 FastMCP: A simplified framework for creating MCP servers and exposing Python functions as tools.
+🔹 Tool Schemas: Define tool names, descriptions, input parameters, and expected data types so AI agents can discover and use tools correctly.
+🔹 Input Validation: Ensures that incoming tool requests contain valid parameters before execution.
+🔹 Read-Only Tools: Allow AI agents to retrieve information without modifying underlying data or systems.
+🔹 Tool Discovery: Enables MCP clients to identify available tools and understand their capabilities.
+🔹 Error Handling: Manages invalid inputs, unavailable resources, and execution failures gracefully.
  
 💻 Hands-on Task
-Study the MCP architecture and run a trusted sample MCP server in a local sandbox environment.
-The exercise should include:
-✅ Understand the MCP Host → Client → Server architecture.
-✅ Set up and run a trusted sample MCP server locally.
-✅ Connect an MCP-compatible client to the server.
-✅ Explore available tools, resources, and prompts.
-✅ Execute a sample tool call and observe the response.
-✅ Document how MCP enables standardized communication between AI agents and external systems.
+Build a local MCP server using Python MCP SDK / FastMCP that exposes two read-only tools.
+The implementation should include:
+✅ Document Search Tool: Accept a search query and retrieve relevant information from a local knowledge source.
+✅ Checklist Tool: Generate or retrieve a checklist based on user requirements without modifying source data.
+✅ Define appropriate tool schemas with clear descriptions and input parameters.
+✅ Implement input validation to handle missing or invalid inputs.
+✅ Connect an MCP-compatible client and test both tools.
+✅ Verify that the tools operate in read-only mode and handle errors appropriately.
  
 ✅ Deliverables
-• MCP architecture note
-• MCP Host/Client/Server interaction diagram
-• Local MCP server setup details
-• Sample tool execution results
-• Key observations and learnings
+• Functional Python MCP server
+• Document search and checklist tools
+• Tool schemas and input validation
+• Test cases and execution results
+• MCP server setup and testing notes
  
-🎥 Watch: MCP Crash Course: Model Context Protocol Explained (Simply)
-👨‍🏫 Instructor: Tech With Sam
-⏱️ Duration: 26.8 mins (Backup video available: 8 mins)
-💡 Key Takeaway: MCP provides a standardized way for AI agents to interact with external tools and data sources. Instead of building separate integrations for every application, MCP enables reusable and scalable connections, making AI systems easier to integrate and maintain.
+🎥 Watch: Build Your Own MCP Server in Python (FastMCP Tutorial)
+👨‍🏫 Instructor: Tim TEN
+⏱️ Duration: 8.3 mins (Backup video available: 7 mins)
+💡 Key Takeaway: MCP enables AI agents to interact with external tools through a standardized interface. Building reliable MCP integrations requires well-defined tool schemas, proper input validation, and secure execution. These are essential foundations for developing scalable, enterprise-ready AI agents.
  
-Learning URL: https://www.youtube.com/watch?v=JJK_XtQpd1g
+Learning URL: https://www.youtube.com/watch?v=LwFKMtrGx5s

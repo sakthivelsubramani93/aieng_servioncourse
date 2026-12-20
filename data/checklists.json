@@ -1,0 +1,270 @@
+{
+  "onboarding": {
+    "title": "New hire onboarding",
+    "source_doc": "onboarding_guide.md",
+    "items": [
+      {
+        "text": "IT prepares laptop, security key and access badge at least 3 days before start",
+        "phase": "before day one",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Send welcome email with accounts and first-week schedule",
+        "phase": "before day one",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Meet your onboarding buddy",
+        "phase": "week 1",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Set up laptop with IT",
+        "phase": "week 1",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Complete security awareness training",
+        "phase": "week 1",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Complete HR paperwork by Friday",
+        "phase": "week 1",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Join your team's channels and attend the product overview session",
+        "phase": "week 1",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Ship headset and monitor to the home address (250 USD monitor stipend)",
+        "phase": "before day one",
+        "tags": [
+          "remote"
+        ],
+        "origin": "kb"
+      },
+      {
+        "text": "Verify VPN and security key work from the home network",
+        "phase": "week 1",
+        "tags": [
+          "remote"
+        ],
+        "origin": "template-addition"
+      },
+      {
+        "text": "Schedule a virtual coffee with the team in week 1",
+        "phase": "week 1",
+        "tags": [
+          "remote"
+        ],
+        "origin": "template-addition"
+      },
+      {
+        "text": "Confirm contract end date and restrict access to the project scope",
+        "phase": "week 1",
+        "tags": [
+          "contractor"
+        ],
+        "origin": "template-addition"
+      },
+      {
+        "text": "Get named access approved before touching customer data (Restricted data: named employees with business need only)",
+        "phase": "week 1",
+        "tags": [
+          "customer-data"
+        ],
+        "origin": "kb"
+      },
+      {
+        "text": "Agree on 30-60-90 day goals with your manager",
+        "phase": "day 30-90",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Present results to your department by day 90",
+        "phase": "day 30-90",
+        "tags": [],
+        "origin": "kb"
+      }
+    ]
+  },
+  "incident_response": {
+    "title": "Production incident response",
+    "source_doc": "incident_runbook.md",
+    "items": [
+      {
+        "text": "Acknowledge a Severity 1 page within 5 minutes (Severity 2: 15 minutes)",
+        "phase": "detect",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Classify severity: Sev1 outage/data loss, Sev2 major degradation, Sev3 minor with workaround",
+        "phase": "triage",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Post a status page update within 15 minutes of declaring the incident",
+        "phase": "mitigate",
+        "tags": [
+          "customer-facing"
+        ],
+        "origin": "kb"
+      },
+      {
+        "text": "Escalate to the engineering manager if a Sev1 is not mitigated within 30 minutes",
+        "phase": "mitigate",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Escalate to the CTO if a Sev1 is not mitigated within 60 minutes",
+        "phase": "mitigate",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Report a suspected data breach to the internal security team immediately, and no later than 24 hours after discovery",
+        "phase": "triage",
+        "tags": [
+          "security",
+          "customer-data"
+        ],
+        "origin": "kb"
+      },
+      {
+        "text": "Publish a blameless postmortem within 5 business days (required for Sev1 and Sev2)",
+        "phase": "follow-up",
+        "tags": [],
+        "origin": "kb"
+      }
+    ]
+  },
+  "expense_report": {
+    "title": "Expense report submission",
+    "source_doc": "expense_policy.md",
+    "items": [
+      {
+        "text": "Attach an itemised receipt for every expense above 25 USD",
+        "phase": "prepare",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Submit the report in the finance portal within 30 days of the purchase",
+        "phase": "submit",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Expenses up to 500 USD: line manager approves; above 500 USD: department head",
+        "phase": "submit",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Expenses above 5,000 USD also need finance director sign-off",
+        "phase": "submit",
+        "tags": [
+          "high-value"
+        ],
+        "origin": "kb"
+      },
+      {
+        "text": "Book flights and hotels through the company travel portal; economy under 6 hours",
+        "phase": "prepare",
+        "tags": [
+          "travel"
+        ],
+        "origin": "kb"
+      },
+      {
+        "text": "Keep hotel within 180 USD/night in major cities, 120 USD elsewhere",
+        "phase": "prepare",
+        "tags": [
+          "travel"
+        ],
+        "origin": "kb"
+      },
+      {
+        "text": "Daily meal allowance is 60 USD; alcohol is not reimbursable",
+        "phase": "prepare",
+        "tags": [
+          "meals",
+          "travel"
+        ],
+        "origin": "kb"
+      }
+    ]
+  },
+  "security_review": {
+    "title": "Security baseline review",
+    "source_doc": "it_security_policy.md",
+    "items": [
+      {
+        "text": "Password is at least 14 characters, not reused, stored in the company password manager",
+        "phase": "accounts",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Multi-factor authentication enabled for email, VPN and code repository (authenticator app preferred over SMS)",
+        "phase": "accounts",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Full disk encryption on and security updates installed within 7 days of release",
+        "phase": "devices",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Know the rule: report a lost device to the IT helpdesk within 1 hour",
+        "phase": "devices",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Only install software from the approved catalog",
+        "phase": "devices",
+        "tags": [],
+        "origin": "kb"
+      },
+      {
+        "text": "Personal phone accesses email only through the managed mobile app",
+        "phase": "devices",
+        "tags": [
+          "byod"
+        ],
+        "origin": "kb"
+      },
+      {
+        "text": "Customer personal data is Restricted: named access only, with logged and reviewed access",
+        "phase": "data",
+        "tags": [
+          "customer-data"
+        ],
+        "origin": "kb"
+      },
+      {
+        "text": "Report phishing to security@northwind.example, then delete it",
+        "phase": "accounts",
+        "tags": [],
+        "origin": "kb"
+      }
+    ]
+  }
+}

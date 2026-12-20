@@ -1,0 +1,388 @@
+## 1. initialize -> server=northwind-knowledge protocol=2025-11-25
+
+## 2. tools/list -> 2 tools
+
+### search_documents
+annotations: {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': True, 'openWorldHint': False}
+description: Search the local company knowledge base (policies, runbooks, FAQ) and return the best-matching passages with
+file name, section and BM25 score. Read-only: never modifies documents. Returns JSON. An empty 'results' list
+means nothing matched - do not guess an answer in that case.
+inputSchema: {
+  "properties": {
+    "query": {
+      "description": "Keywords or a short question, e.g. 'how long to report a lost laptop'.",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Query",
+      "type": "string"
+    },
+    "top_k": {
+      "default": 3,
+      "description": "How many passages to return (1-10).",
+      "maximum": 10,
+      "minimum": 1,
+      "title": "Top K",
+      "type": "integer"
+    },
+    "document": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional bare filename to restrict the search, e.g. 'it_security_policy.md'.",
+      "title": "Document"
+    }
+  },
+  "required": [
+    "query"
+  ],
+  "title": "search_documentsArguments",
+  "type": "object"
+}
+
+### get_checklist
+annotations: {'readOnlyHint': True, 'destructiveHint': False, 'idempotentHint': True, 'openWorldHint': False}
+description: Return a task checklist for a scenario, tailored by requirement tags. Items come from a read-only template
+file derived from the knowledge base; each item says whether it came from the KB ('kb') or is a generic
+template addition. Unknown requirement tags are reported in 'requirements_ignored', not silently dropped.
+Read-only: generates a response only, never saves anything. Returns JSON.
+inputSchema: {
+  "properties": {
+    "scenario": {
+      "description": "One of: onboarding, incident_response, expense_report, security_review.",
+      "minLength": 1,
+      "title": "Scenario",
+      "type": "string"
+    },
+    "requirements": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Optional situation tags that add conditional items, e.g. ['remote','customer-data','travel'].",
+      "title": "Requirements"
+    }
+  },
+  "required": [
+    "scenario"
+  ],
+  "title": "get_checklistArguments",
+  "type": "object"
+}
+
+
+# HAPPY PATHS
+
+## 3. search: lost laptop
+-> tools/call search_documents {"query": "how fast must I report a lost laptop", "top_k": 2}
+   isError=False
+{
+  "query": "how fast must I report a lost laptop",
+  "count": 2,
+  "results": [
+    {
+      "rank": 1,
+      "score": 6.525,
+      "doc": "it_security_policy.md",
+      "section": "Multi-factor authentication",
+      "text": "Multi-factor authentication is mandatory for email, VPN and the code repository. Authenticator apps are preferred over SMS codes. Report a lost device to the IT helpdesk within 1 hour so that sessions can be revoked."
+    },
+    {
+      "rank": 2,
+      "score": 3.97,
+      "doc": "it_security_policy.md",
+      "section": "Reporting security incidents",
+      "text": "Report suspected phishing emails to security@northwind.example and then delete them. Any suspected data breach must be reported to the internal security team immediately, and no later than 24 hours after discovery."
+    }
+  ]
+}
+
+## 4. search: filtered to one document
+-> tools/call search_documents {"query": "breach notification", "document": "customer_data_handling.md", "top_k": 1}
+   isError=False
+{
+  "query": "breach notification",
+  "count": 1,
+  "results": [
+    {
+      "rank": 1,
+      "score": 9.214,
+      "doc": "customer_data_handling.md",
+      "section": "Breach notification",
+      "text": "Affected customers must be notified of a confirmed personal data breach without undue delay and no later than 72 hours after discovery. The notification describes the nature of the breach, the data affected and the mitigation steps taken. Regulators are notified where required by law."
+    }
+  ]
+}
+
+## 5. search: no match returns empty list (not an error)
+-> tools/call search_documents {"query": "quantum spaceship warp drive"}
+   isError=False
+{
+  "query": "quantum spaceship warp drive",
+  "count": 0,
+  "results": []
+}
+
+## 6. checklist: onboarding, remote
+-> tools/call get_checklist {"scenario": "onboarding", "requirements": ["remote"]}
+   isError=False
+{
+  "scenario": "onboarding",
+  "title": "New hire onboarding",
+  "source_doc": "onboarding_guide.md",
+  "requirements_applied": [
+    "remote"
+  ],
+  "requirements_ignored": [],
+  "available_requirements": [
+    "contractor",
+    "customer-data",
+    "remote"
+  ],
+  "items": [
+    {
+      "n": 1,
+      "text": "IT prepares laptop, security key and access badge at least 3 days before start",
+      "phase": "before day one",
+      "origin": "kb",
+      "conditional_on": []
+    },
+    {
+      "n": 2,
+      "text": "Send welcome email with accounts and first-week schedule",
+      "phase": "before day one",
+      "origin": "kb",
+      "conditional_on": []
+    },
+    {
+      "n": 3,
+      "text": "Meet your onboarding buddy",
+      "phase": "week 1",
+      "origin": "kb",
+      "conditional_on": []
+    },
+    {
+      "n": 4,
+      "text": "Set up laptop with IT",
+      "phase": "week 1",
+      "origin": "kb",
+      "conditional_on": []
+    },
+    {
+      "n": 5,
+      "text": "Complete security awareness training",
+      "phase": "week 1",
+      "origin": "kb",
+      "conditional_on": []
+    },
+    {
+      "n": 6,
+      "text": "Complete HR paperwork by Friday",
+      "phase": "week 1",
+      "origin": "kb",
+      "conditional_on": []
+    },
+    {
+      "n": 7,
+      "text": "Join your team's channels and attend the product overview session",
+      "phase": "week 1",
+      "origin": "kb",
+      "conditional_on": []
+    },
+    {
+      "n": 8,
+      "text": "Ship headset and monitor to the home address (250 USD monitor stipend)",
+      "phase": "before day one",
+      "origin": "kb",
+      "conditional_on": [
+        "remote"
+      ]
+    },
+    {
+      "n": 9,
+      "text": "Verify VPN and security key work from the home network",
+      "phase": "week 1",
+      "origin": "temp
+   ...[truncated for this log]
+
+## 7. checklist: expense, unknown tag reported
+-> tools/call get_checklist {"scenario": "expense report", "requirements": ["travel", "yacht"]}
+   isError=False
+{
+  "scenario": "expense_report",
+  "title": "Expense report submission",
+  "source_doc": "expense_policy.md",
+  "requirements_applied": [
+    "travel"
+  ],
+  "requirements_ignored": [
+    "yacht"
+  ],
+  "available_requirements": [
+    "high-value",
+    "meals",
+    "travel"
+  ],
+  "items": [
+    {
+      "n": 1,
+      "text": "Attach an itemised receipt for every expense above 25 USD",
+      "phase": "prepare",
+      "origin": "kb",
+      "conditional_on": []
+    },
+    {
+      "n": 2,
+      "text": "Submit the report in the finance portal within 30 days of the purchase",
+      "phase": "submit",
+      "origin": "kb",
+      "conditional_on": []
+    },
+    {
+      "n": 3,
+      "text": "Expenses up to 500 USD: line manager approves; above 500 USD: department head",
+      "phase": "submit",
+      "origin": "kb",
+      "conditional_on": []
+    },
+    {
+      "n": 4,
+      "text": "Book flights and hotels through the company travel portal; economy under 6 hours",
+      "phase": "prepare",
+      "origin": "kb",
+      "conditional_on": [
+        "travel"
+      ]
+    },
+    {
+      "n": 5,
+      "text": "Keep hotel within 180 USD/night in major cities, 120 USD elsewhere",
+      "phase": "prepare",
+      "origin": "kb",
+      "conditional_on": [
+        "travel"
+      ]
+    },
+    {
+      "n": 6,
+      "text": "Daily meal allowance is 60 USD; alcohol is not reimbursable",
+      "phase": "prepare",
+      "origin": "kb",
+      "conditional_on": [
+        "meals",
+        "travel"
+      ]
+    }
+  ],
+  "count": 6
+}
+
+
+# ERROR HANDLING (all must return isError=True, server must stay alive)
+
+## E1 missing query
+-> tools/call search_documents {}
+   isError=True
+Error executing tool search_documents: 1 validation error for search_documentsArguments
+query
+  Field required [type=missing, input_value={}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.13/v/missing
+
+## E2 empty query
+-> tools/call search_documents {"query": "   "}
+   isError=True
+Error executing tool search_documents: 'query' must not be empty.
+
+## E3 stopwords only
+-> tools/call search_documents {"query": "the of and"}
+   isError=True
+Error executing tool search_documents: query has no searchable words (only stopwords/symbols). Use specific keywords, e.g. 'laptop disk encryption'.
+
+## E4 top_k too large
+-> tools/call search_documents {"query": "vpn", "top_k": 99}
+   isError=True
+Error executing tool search_documents: 1 validation error for search_documentsArguments
+top_k
+  Input should be less than or equal to 10 [type=less_than_equal, input_value=99, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.13/v/less_than_equal
+
+## E5 top_k wrong type
+-> tools/call search_documents {"query": "vpn", "top_k": "many"}
+   isError=True
+Error executing tool search_documents: 1 validation error for search_documentsArguments
+top_k
+  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='many', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.13/v/int_parsing
+
+## E6 path traversal in document
+-> tools/call search_documents {"query": "vpn", "document": "../../etc/passwd"}
+   isError=True
+Error executing tool search_documents: 'document' must be a bare filename from the knowledge base, not a path.
+
+## E7 unknown document
+-> tools/call search_documents {"query": "vpn", "document": "nope.md"}
+   isError=True
+Error executing tool search_documents: unknown document 'nope.md'. Available: customer_data_handling.md, employee_handbook.md, expense_policy.md, incident_runbook.md, it_security_policy.md, onboarding_guide.md, product_faq.md, support_playbook.txt
+
+## E8 query too long
+-> tools/call search_documents {"query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+   isError=True
+Error executing tool search_documents: 1 validation error for search_documentsArguments
+query
+  String should have at most 300 characters [type=string_too_long, input_value='xxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxx', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.13/v/string_too_long
+
+## E9 missing scenario
+-> tools/call get_checklist {}
+   isError=True
+Error executing tool get_checklist: 1 validation error for get_checklistArguments
+scenario
+  Field required [type=missing, input_value={}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.13/v/missing
+
+## E10 unknown scenario
+-> tools/call get_checklist {"scenario": "world_domination"}
+   isError=True
+Error executing tool get_checklist: unknown scenario 'world_domination'. Valid scenarios: expense_report, incident_response, onboarding, security_review
+
+## E11 requirements wrong type
+-> tools/call get_checklist {"scenario": "onboarding", "requirements": "remote"}
+   isError=True
+Error executing tool get_checklist: 1 validation error for get_checklistArguments
+requirements
+  Input should be a valid list [type=list_type, input_value='remote', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.13/v/list_type
+
+## E12 too many requirements
+-> tools/call get_checklist {"scenario": "onboarding", "requirements": ["a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a"]}
+   isError=True
+Error executing tool get_checklist: 1 validation error for get_checklistArguments
+requirements
+  List should have at most 10 items after validation, not 11 [type=too_long, input_value=['a', 'a', 'a', 'a', 'a',...'a', 'a', 'a', 'a', 'a'], input_type=list]
+    For further information visit https://errors.pydantic.dev/2.13/v/too_long
+
+## E13 unknown tool
+-> tools/call delete_document {"name": "x.md"}
+   isError=True
+Unknown tool: delete_document
+
+## 8. still alive after errors -> isError=False, top hit: support_playbook.txt
+
+
+# READ-ONLY PROOF
+files hashed under data/: 9
+identical before/after all calls (incl. 13 bad ones): True
