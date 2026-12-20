@@ -1,70 +1,83 @@
-# fde-day13-LangGraph-Basics
+# fde-day14-Human-Approval
 
-**Day 13/30 – AI Engineer (FDE) journey: LangGraph Basics – State, Nodes, Edges & Conditional Routing**
+**Day 14/30 - AI Engineer (FDE) journey: Human-in-the-Loop AI Agents**
 
-A small, fully working LangGraph workflow: **Intake → Retrieve → Draft → Validate**, with conditional routing that retries and refines the answer when validation fails (and falls back safely when it keeps failing).
+Extends the Day 13 LangGraph workflow with a **human approval checkpoint**: the agent generates implementation recommendations, **pauses** with `interrupt()`, and only continues after a human **approves**, **rejects**, or **requests changes**. Failed or rejected recommendations are retried, and every failure path ends gracefully.
 
 ## Project layout
 
 ```
-fde-day13-LangGraph-Basics/
-├── day13_workflow/
-│   ├── state.py          # GraphState (TypedDict + reducer)
-│   ├── nodes.py          # node functions + routing functions
-│   ├── graph.py          # StateGraph assembly, run/stream helpers, Mermaid
-│   ├── validation.py     # relevance / completeness / grounding / length checks
-│   ├── retriever.py      # keyword retriever (swap for a vector store)
-│   ├── knowledge_base.py # sample documents
-│   ├── llm.py            # MockLLM (offline) + OpenAILLM (optional)
-│   ├── text_utils.py     # tokenizer, stemmer, topic extraction
-│   ├── config.py         # retry limit, thresholds
-│   ├── reporting.py      # pretty printing
-│   └── main.py           # CLI
-├── notebook/Day13_LangGraph_Basics.ipynb   # self-contained Google Colab notebook
-├── tests/test_workflow.py
-├── docs/workflow.md      # diagram + implementation notes
-├── sample_outputs/       # demo_run.md / demo_run.json
+fde-day14-Human-Approval/
+├── day14_hitl/
+│   ├── state.py            # GraphState (+ reducers for trace and decision_history)
+│   ├── nodes.py            # nodes (incl. the interrupt) + routing functions
+│   ├── graph.py            # build_graph(checkpointer), start / resume / drive helpers
+│   ├── decisions.py        # parse + validate the human's reply
+│   ├── recommendations.py  # validation of generated recommendations
+│   ├── llm.py              # MockLLM, FlakyLLM (simulated failures), OpenAILLM (optional)
+│   ├── reviewers.py        # ScriptedReviewer (demo/tests), ConsoleReviewer (you)
+│   ├── reporting.py        # formatting + final report
+│   ├── config.py           # limits and approach names
+│   └── main.py             # CLI
+├── notebook/Day14_Human_Approval_HITL.ipynb   # self-contained Google Colab notebook
+├── tests/test_hitl.py
+├── docs/workflow.md        # diagram + implementation notes
+├── sample_outputs/         # demo_run.md / demo_run.json
 └── scripts/build_notebook.py
 ```
 
 ## Quick start
 
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-python -m day13_workflow.main --demo                 # runs 4 scenarios covering every route
-python -m day13_workflow.main --query "What is a StateGraph?" --stream
-python -m day13_workflow.main --mermaid              # print the workflow diagram
-python -m unittest discover -s tests -v              # run the tests
+python -m day14_hitl.main --demo --save      # 7 scenarios with a simulated human reviewer
+python -m day14_hitl.main --interactive      # YOU are the reviewer (type approve / reject / changes)
+python -m day14_hitl.main --interactive --fail-llm 2     # ...and watch the retry logic recover
+python -m day14_hitl.main --mermaid          # print the workflow diagram
+python -m unittest discover -s tests -v      # tests
 ```
 
-No API key is needed. To use a real model, copy `.env.example`, set `OPENAI_API_KEY`, and export it; the draft step switches to OpenAI automatically.
+No API key is required. With `OPENAI_API_KEY` set, recommendations come from OpenAI instead of the mock.
 
 ## Google Colab
 
-Open `notebook/Day13_LangGraph_Basics.ipynb` in Colab (File → Upload notebook) and **Run all**. It is self-contained: nothing else needs uploading.
+Upload `notebook/Day14_Human_Approval_HITL.ipynb` to Colab and **Run all** (self-contained; section 11 is optional and interactive).
 
-## What the demo shows
+## Core idea in 10 lines
 
-| # | Scenario | Route taken |
+```python
+def approval_node(state):
+    decision = interrupt({"type": "approval_request", "recommendations": state["recommendations"], ...})
+    ...                                   # <- runs only after resume; `decision` is the human's reply
+
+app = graph.compile(checkpointer=MemorySaver())              # required for pause/resume
+app.stream(initial_state, config)                            # runs until the interrupt
+app.stream(Command(resume={"action": "changes", "feedback": "add monitoring"}), config)   # resume
+```
+
+## Scenarios demonstrated (`sample_outputs/demo_run.md`)
+
+| # | Scenario | Result |
 |---|---|---|
-| 1 | Question on state, nodes, edges and routing | intake → retrieve → draft → validate ✗ → **refine** → retrieve → draft → validate ✓ → finalize |
-| 2 | "What is a StateGraph?" | intake → retrieve → draft → validate ✓ → finalize |
-| 3 | Topic missing from the knowledge base | … 3 failed attempts → **fallback** |
-| 4 | "hi there" | intake → **clarify** |
-
-See `sample_outputs/demo_run.md` for the full traces and `docs/workflow.md` for the diagram and design notes.
+| 1 | Approve immediately | approved (v1) |
+| 2 | Request changes -> regenerate -> approve | approved (v2, security + monitoring added) |
+| 3 | Reject -> different approach -> approve | approved (open-source approach) |
+| 4 | Invalid replies (`maybe`, *changes* without text) | re-asked, then approved |
+| 5 | Rejected 3 times | review closed, nothing approved |
+| 6 | LLM fails twice | auto-retry recovers, then approved |
+| 7 | LLM keeps failing | workflow `failed` gracefully, human never bothered |
 
 ## Deliverables checklist
 
-- [x] Functional LangGraph workflow (`day13_workflow/graph.py`)
-- [x] StateGraph with nodes and edges (`graph.py`, `nodes.py`, `state.py`)
-- [x] Conditional routing logic (`route_after_intake`, `route_after_validation`)
-- [x] Sample execution results (`sample_outputs/`)
-- [x] Workflow diagram and notes (`docs/workflow.md`)
+- [x] Human approval checkpoint demo (`--demo`, `--interactive`, notebook section 8)
+- [x] LangGraph interrupt and resume implementation (`nodes.py: approval_node`, `graph.py: start/resume`)
+- [x] Approval / rejection workflow (approve, reject, request changes)
+- [x] Retry and error-handling logic (`generate` -> `handle_error` -> retry/fail; `revise`; invalid-input loop)
+- [x] Sample execution demonstrating human intervention (`sample_outputs/`)
 - [x] Google Colab notebook (`notebook/`)
 
 ## Ideas to extend
 
-Vector-store retriever (FAISS/Chroma) · LLM-as-judge validator · `MemorySaver` checkpointer · human-in-the-loop approval before `finalize`.
+Persistent checkpointer (SQLite/Postgres) · let the human edit recommendations directly · approval only for high-risk items · timeouts / escalation when nobody answers · web UI (FastAPI + button) driving `resume()`.

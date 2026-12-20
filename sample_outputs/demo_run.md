@@ -1,114 +1,274 @@
-# Sample execution results
+# Sample execution - human-in-the-loop demo
 
-Generated with `python -m day13_workflow.main --demo --save`.
+Generated with `python -m day14_hitl.main --demo --save` (simulated human reviewer).
 
-## 1. Retry then success (validation fails once, refine widens retrieval)
+Requirements used: *Build an internal support assistant that answers employee questions from company documents and creates helpdesk tickets when it cannot answer.*
+
+## 1. Approve immediately
 
 ```text
-==============================================================================
-QUERY : Explain how state, nodes, edges and conditional routing work together in a LangGraph workflow.
-==============================================================================
+[intake      ] intake: requirements accepted (20 words)
+[generate    ] generate: v1 created (5 items, approach: Managed cloud services)
+[interrupt   ] PAUSED - waiting for a human decision (state is checkpointed)
+[human      ] reviewing v1 -> 'approve'
+[approval    ] approval: human chose APPROVE
+[finalize    ] finalize: approved recommendations released
 
-Execution trace:
-   1. intake: topics=['state', 'nodes', 'edges', 'conditional', 'routing']
-   2. retrieve: k=2 boost=[] -> ['kb-conditional', 'kb-nodes']
-   3. draft: attempt 1/3 written (53 words)
-   4. validate: FAIL score=0.6 issues=['Completeness: draft does not cover: state.']
-   5. refine: boost=['state'], top_k 2 -> 4
-   6. retrieve: k=4 boost=['state'] -> ['kb-state', 'kb-conditional', 'kb-nodes', 'kb-edges']
-   7. draft: attempt 2/3 written (94 words)
-   8. validate: PASS score=1.0
-   9. finalize: validated answer returned
+STATUS: APPROVED
 
-Status   : success
-Attempts : 2
-Topics   : ['state', 'nodes', 'edges', 'conditional', 'routing']
+FINAL APPROVED RECOMMENDATIONS (version 1)
+------------------------------------------
+Requirements : Build an internal support assistant that answers employee questions from company documents and creates helpdesk tickets when it cannot answer.
+Approach     : Managed cloud services
 
-Final answer:
-Based on the retrieved sources:
-- State is a shared typed schema, usually a TypedDict, that every step reads from and writes partial updates to. [kb-state]
-- Conditional edges call a routing function after a step runs and use its returned label to choose the next step dynamically. [kb-conditional]
-- Nodes are plain Python functions that take the shared data as input and return a dictionary with the keys they want to update. [kb-nodes]
-- Edges connect steps and decide which one runs next; a normal edge always leads to a fixed target. [kb-edges]
+  R1            Architecture & scope           2d   risk: low
+      Serverless API on a managed container service in front of a hosted LLM, orchestrated as a LangGraph workflow.
+  R2            Data & retrieval layer         3d   risk: low
+      Managed vector database and object storage with a nightly ingestion job for new documents.
+  R3            Core implementation            6d   risk: medium
+      Implement each step as a typed LangGraph node; call the hosted model through one thin adapter.
+  R4            Testing & evaluation           3d   risk: low
+      Golden-question test set plus unit tests for every node and router.
+  R5            Deployment & rollout           2d   risk: low
+      CI/CD to a managed platform with one-click rollback and separate staging and production projects.
+                Total estimated effort        16d
+
+Human review history:
+  v1: approve
 
 ```
 
-## 2. First-pass success (validation passes immediately)
+## 2. Request changes, then approve
 
 ```text
-==============================================================================
-QUERY : What is a StateGraph?
-==============================================================================
+[intake      ] intake: requirements accepted (20 words)
+[generate    ] generate: v1 created (5 items, approach: Managed cloud services)
+[interrupt   ] PAUSED - waiting for a human decision (state is checkpointed)
+[human      ] reviewing v1 -> changes - "Add security hardening and monitoring."
+[approval    ] approval: human chose CHANGES - "Add security hardening and monitoring."
+[revise      ] revise: regenerating with the reviewer's changes: "Add security hardening and monitoring."
+[generate    ] generate: v2 created (7 items, approach: Managed cloud services)
+[interrupt   ] PAUSED - waiting for a human decision (state is checkpointed)
+[human      ] reviewing v2 -> 'approve'
+[approval    ] approval: human chose APPROVE
+[finalize    ] finalize: approved recommendations released
 
-Execution trace:
-   1. intake: topics=['stategraph']
-   2. retrieve: k=2 boost=[] -> ['kb-stategraph']
-   3. draft: attempt 1/3 written (29 words)
-   4. validate: PASS score=1.0
-   5. finalize: validated answer returned
+STATUS: APPROVED
 
-Status   : success
-Attempts : 1
-Topics   : ['stategraph']
+FINAL APPROVED RECOMMENDATIONS (version 2)
+------------------------------------------
+Requirements : Build an internal support assistant that answers employee questions from company documents and creates helpdesk tickets when it cannot answer.
+Approach     : Managed cloud services
 
-Final answer:
-Based on the retrieved sources:
-- A StateGraph is the core LangGraph class that defines a workflow as a graph whose nodes read and update a shared object. [kb-stategraph]
+  R1            Architecture & scope           2d   risk: low
+      Serverless API on a managed container service in front of a hosted LLM, orchestrated as a LangGraph workflow.
+  R2            Data & retrieval layer         3d   risk: low
+      Managed vector database and object storage with a nightly ingestion job for new documents.
+  R3            Core implementation            6d   risk: medium
+      Implement each step as a typed LangGraph node; call the hosted model through one thin adapter.
+  R4            Testing & evaluation           3d   risk: low
+      Golden-question test set plus unit tests for every node and router.
+  R5            Deployment & rollout           2d   risk: low
+      CI/CD to a managed platform with one-click rollback and separate staging and production projects.
+  X-security    Security & access control      3d   risk: medium
+      Add role-based access, secrets management, PII filtering and an audit log of every AI action.
+  X-monitoring  Observability & alerting       2d   risk: low
+      Add structured logs, a trace per graph run, latency/error dashboards and alerts on failure rates.
+                Total estimated effort        21d
+
+Human review history:
+  v1: changes - "Add security hardening and monitoring."
+  v2: approve
 
 ```
 
-## 3. Fallback (nothing relevant exists, retry limit reached)
+## 3. Reject -> a different approach is proposed -> approve
 
 ```text
-==============================================================================
-QUERY : Explain vector database sharding strategies and quantum encryption.
-==============================================================================
+[intake      ] intake: requirements accepted (20 words)
+[generate    ] generate: v1 created (5 items, approach: Managed cloud services)
+[interrupt   ] PAUSED - waiting for a human decision (state is checkpointed)
+[human      ] reviewing v1 -> reject - "Too expensive for us, we prefer open-source."
+[approval    ] approval: human chose REJECT - "Too expensive for us, we prefer open-source."
+[revise      ] revise: proposal rejected -> trying a different approach: Open-source self-hosted stack
+[generate    ] generate: v2 created (6 items, approach: Open-source self-hosted stack)
+[interrupt   ] PAUSED - waiting for a human decision (state is checkpointed)
+[human      ] reviewing v2 -> 'approve'
+[approval    ] approval: human chose APPROVE
+[finalize    ] finalize: approved recommendations released
 
-Execution trace:
-   1. intake: topics=['vector', 'database', 'sharding', 'strategies', 'quantum', 'encryption']
-   2. retrieve: k=2 boost=[] -> []
-   3. draft: attempt 1/3 written (13 words)
-   4. validate: FAIL score=0 issues=['Relevance: no relevant documents were retrieved.', 'Completeness: draft does not cover: vector, database, sharding, strategies, quantum, encryption.', 'Grounding: draft contains no source citations.', 'Length: draft is shorter than 15 words.']
-   5. refine: boost=['vector', 'database', 'sharding', 'strategies', 'quantum', 'encryption'], top_k 2 -> 4
-   6. retrieve: k=4 boost=['vector', 'database', 'sharding', 'strategies', 'quantum', 'encryption'] -> []
-   7. draft: attempt 2/3 written (13 words)
-   8. validate: FAIL score=0 issues=['Relevance: no relevant documents were retrieved.', 'Completeness: draft does not cover: vector, database, sharding, strategies, quantum, encryption.', 'Grounding: draft contains no source citations.', 'Length: draft is shorter than 15 words.']
-   9. refine: boost=['vector', 'database', 'sharding', 'strategies', 'quantum', 'encryption'], top_k 4 -> 6
-  10. retrieve: k=6 boost=['vector', 'database', 'sharding', 'strategies', 'quantum', 'encryption'] -> []
-  11. draft: attempt 3/3 written (13 words)
-  12. validate: FAIL score=0 issues=['Relevance: no relevant documents were retrieved.', 'Completeness: draft does not cover: vector, database, sharding, strategies, quantum, encryption.', 'Grounding: draft contains no source citations.', 'Length: draft is shorter than 15 words.']
-  13. fallback: retry limit reached, returning partial answer with caveats
+STATUS: APPROVED
 
-Status   : fallback
-Attempts : 3
-Topics   : ['vector', 'database', 'sharding', 'strategies', 'quantum', 'encryption']
+FINAL APPROVED RECOMMENDATIONS (version 2)
+------------------------------------------
+Requirements : Build an internal support assistant that answers employee questions from company documents and creates helpdesk tickets when it cannot answer.
+Approach     : Open-source self-hosted stack
 
-Final answer:
-I could not produce a fully verified answer after 3 attempt(s).
+  R1            Architecture & scope           3d   risk: low
+      Self-hosted FastAPI service with an open-weights model served locally, orchestrated with LangGraph.
+  R2            Data & retrieval layer         4d   risk: medium
+      Self-hosted Postgres with pgvector plus a scheduled ingestion script; no vendor lock-in.
+  R3            Core implementation            8d   risk: medium
+      Implement each step as a typed LangGraph node; wrap the local model server behind one adapter.
+  R4            Testing & evaluation           4d   risk: low
+      Offline evaluation set, unit tests per node and load tests on the model server.
+  R5            Deployment & rollout           4d   risk: medium
+      Docker Compose on your own servers with health checks, backups and a documented rollback.
+  X-cost        Cost controls                  2d   risk: low
+      Cache repeated calls, set per-request token budgets, route easy tasks to a smaller model and track spend.
+                Total estimated effort        25d
 
-Best partial draft:
-I could not find supporting information in the knowledge base for this request.
-
-Unresolved issues: Relevance: no relevant documents were retrieved. Completeness: draft does not cover: vector, database, sharding, strategies, quantum, encryption. Grounding: draft contains no source citations. Length: draft is shorter than 15 words.
+Human review history:
+  v1: reject - "Too expensive for us, we prefer open-source."
+  v2: approve
 
 ```
 
-## 4. Clarification (request has no usable content)
+## 4. Invalid human replies are handled and re-asked
 
 ```text
-==============================================================================
-QUERY : hi there
-==============================================================================
+[intake      ] intake: requirements accepted (20 words)
+[generate    ] generate: v1 created (5 items, approach: Managed cloud services)
+[interrupt   ] PAUSED - waiting for a human decision (state is checkpointed)
+[human      ] reviewing v1 -> 'maybe'
+[approval    ] approval: invalid reply ignored (Unknown action 'maybe'. Use approve, reject or changes.)
+[interrupt   ] PAUSED - waiting for a human decision (state is checkpointed)
+[human      ] reviewing v1 -> changes - ""
+[approval    ] approval: invalid reply ignored (Requesting changes requires feedback text describing what to change.)
+[interrupt   ] PAUSED - waiting for a human decision (state is checkpointed)
+[human      ] reviewing v1 -> 'approve'
+[approval    ] approval: human chose APPROVE
+[finalize    ] finalize: approved recommendations released
 
-Execution trace:
-   1. intake: no usable topics found -> ask for clarification
-   2. clarify: asked the user for more detail
+STATUS: APPROVED
 
-Status   : needs_clarification
-Attempts : 0
-Topics   : []
+FINAL APPROVED RECOMMENDATIONS (version 1)
+------------------------------------------
+Requirements : Build an internal support assistant that answers employee questions from company documents and creates helpdesk tickets when it cannot answer.
+Approach     : Managed cloud services
 
-Final answer:
-I could not understand what you need. Please describe your question with a bit more detail.
+  R1            Architecture & scope           2d   risk: low
+      Serverless API on a managed container service in front of a hosted LLM, orchestrated as a LangGraph workflow.
+  R2            Data & retrieval layer         3d   risk: low
+      Managed vector database and object storage with a nightly ingestion job for new documents.
+  R3            Core implementation            6d   risk: medium
+      Implement each step as a typed LangGraph node; call the hosted model through one thin adapter.
+  R4            Testing & evaluation           3d   risk: low
+      Golden-question test set plus unit tests for every node and router.
+  R5            Deployment & rollout           2d   risk: low
+      CI/CD to a managed platform with one-click rollback and separate staging and production projects.
+                Total estimated effort        16d
+
+Human review history:
+  v1: approve
+
+```
+
+## 5. Rejected repeatedly -> review closed (nothing approved)
+
+```text
+[intake      ] intake: requirements accepted (20 words)
+[generate    ] generate: v1 created (5 items, approach: Managed cloud services)
+[interrupt   ] PAUSED - waiting for a human decision (state is checkpointed)
+[human      ] reviewing v1 -> reject - "Not what we need."
+[approval    ] approval: human chose REJECT - "Not what we need."
+[revise      ] revise: proposal rejected -> trying a different approach: Open-source self-hosted stack
+[generate    ] generate: v2 created (6 items, approach: Open-source self-hosted stack)
+[interrupt   ] PAUSED - waiting for a human decision (state is checkpointed)
+[human      ] reviewing v2 -> reject - "Not what we need."
+[approval    ] approval: human chose REJECT - "Not what we need."
+[revise      ] revise: proposal rejected -> trying a different approach: Hybrid, incremental rollout
+[generate    ] generate: v3 created (6 items, approach: Hybrid, incremental rollout)
+[interrupt   ] PAUSED - waiting for a human decision (state is checkpointed)
+[human      ] reviewing v3 -> reject - "Not what we need."
+[approval    ] approval: human chose REJECT - "Not what we need."
+[close       ] close: Review limit reached (3 rounds) without approval.
+
+STATUS: REJECTED
+
+NO RECOMMENDATIONS WERE APPROVED
+--------------------------------
+Requirements : Build an internal support assistant that answers employee questions from company documents and creates helpdesk tickets when it cannot answer.
+Reason       : Review limit reached (3 rounds) without approval.
+
+Last proposal (for reference only, NOT approved):
+
+  R1            Architecture & scope           2d   risk: low
+      Start with a thin vertical slice: one workflow, one data source, hosted model behind an adapter.
+  R2            Data & retrieval layer         3d   risk: low
+      Begin with a single document collection in a managed index; add sources one at a time.
+  R3            Core implementation            5d   risk: low
+      Ship the human-approval path first, then add automation step by step behind feature flags.
+  R4            Testing & evaluation           3d   risk: low
+      Pilot with a small user group; review failures weekly and grow the evaluation set from them.
+  R5            Deployment & rollout           3d   risk: medium
+      Gradual rollout (10% -> 50% -> 100%) with a kill switch and a migration plan to self-hosting if needed.
+  X-feedback    Address review feedback        2d   risk: low
+      Reviewer asked: "Not what we need". Add a task to the plan that resolves this explicitly.
+                Total estimated effort        18d
+
+Human review history:
+  v1: reject - "Not what we need."
+  v2: reject - "Not what we need."
+  v3: reject - "Not what we need."
+
+```
+
+## 6. LLM fails twice, retry recovers, then human approves
+
+```text
+[intake      ] intake: requirements accepted (20 words)
+[generate    ] generate: FAILED (TransientLLMError: simulated provider timeout (call 1))
+[handle_error] handle_error: retrying (retry 1/2)
+[generate    ] generate: FAILED (TransientLLMError: simulated provider timeout (call 2))
+[handle_error] handle_error: retrying (retry 2/2)
+[generate    ] generate: v1 created (5 items, approach: Managed cloud services)
+[interrupt   ] PAUSED - waiting for a human decision (state is checkpointed)
+[human      ] reviewing v1 -> 'approve'
+[approval    ] approval: human chose APPROVE
+[finalize    ] finalize: approved recommendations released
+
+STATUS: APPROVED
+
+FINAL APPROVED RECOMMENDATIONS (version 1)
+------------------------------------------
+Requirements : Build an internal support assistant that answers employee questions from company documents and creates helpdesk tickets when it cannot answer.
+Approach     : Managed cloud services
+
+  R1            Architecture & scope           2d   risk: low
+      Serverless API on a managed container service in front of a hosted LLM, orchestrated as a LangGraph workflow.
+  R2            Data & retrieval layer         3d   risk: low
+      Managed vector database and object storage with a nightly ingestion job for new documents.
+  R3            Core implementation            6d   risk: medium
+      Implement each step as a typed LangGraph node; call the hosted model through one thin adapter.
+  R4            Testing & evaluation           3d   risk: low
+      Golden-question test set plus unit tests for every node and router.
+  R5            Deployment & rollout           2d   risk: low
+      CI/CD to a managed platform with one-click rollback and separate staging and production projects.
+                Total estimated effort        16d
+
+Human review history:
+  v1: approve
+
+```
+
+## 7. LLM keeps failing -> workflow fails gracefully (no human needed)
+
+```text
+[intake      ] intake: requirements accepted (20 words)
+[generate    ] generate: FAILED (TransientLLMError: simulated provider timeout (call 1))
+[handle_error] handle_error: retrying (retry 1/2)
+[generate    ] generate: FAILED (TransientLLMError: simulated provider timeout (call 2))
+[handle_error] handle_error: retrying (retry 2/2)
+[generate    ] generate: FAILED (TransientLLMError: simulated provider timeout (call 3))
+[handle_error] handle_error: retries exhausted
+[fail        ] fail: Could not generate recommendations after 3 attempts. Last error: TransientLLMError: simulated provider timeout (call 3)
+
+STATUS: FAILED
+
+WORKFLOW FAILED
+---------------
+Requirements : Build an internal support assistant that answers employee questions from company documents and creates helpdesk tickets when it cannot answer.
+Reason       : Could not generate recommendations after 3 attempts. Last error: TransientLLMError: simulated provider timeout (call 3)
 
 ```

@@ -1,2 +1,2 @@
-langgraph>=0.2
-openai>=1.0   # optional - only needed for a real LLM drafter
+langgraph>=0.4      # interrupt() / Command(resume=...) / MemorySaver
+openai>=1.0         # optional - only for a real LLM

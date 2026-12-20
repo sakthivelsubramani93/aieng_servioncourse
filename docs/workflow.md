@@ -5,55 +5,80 @@
 ```mermaid
 flowchart TD
     START([START]) --> intake
-    intake -->|topics found| retrieve
-    intake -->|no topics| clarify
-    retrieve --> draft
-    draft --> validate
-    validate -->|passed| finalize
-    validate -->|failed and attempts left| refine
-    validate -->|failed and no attempts left| fallback
-    refine --> retrieve
+    intake -->|requirements ok| generate
+    intake -->|empty| fail
+    generate -->|ok| approval
+    generate -->|error| handle_error
+    handle_error -->|retries left| generate
+    handle_error -->|exhausted| fail
+    approval -->|approve| finalize
+    approval -->|reject or changes| revise
+    approval -->|invalid reply| approval
+    approval -->|round limit or too many invalid| close
+    revise --> generate
     finalize --> END([END])
-    fallback --> END
-    clarify --> END
+    close --> END
+    fail --> END
 ```
 
-Print it any time with `python -m day13_workflow.main --mermaid`.
+`approval` is the **human checkpoint**: execution stops there until someone resumes the thread.
 
-## Stages
+## How interrupt + resume works
 
-| Node | Responsibility | State keys written |
-|---|---|---|
-| `intake` | Normalise the request, extract required **topics**, initialise counters | `query`, `topics`, `attempts`, `max_attempts`, `top_k`, `boost_topics`, `feedback` |
-| `retrieve` | Keyword search over the knowledge base (`top_k`, boosted topics weigh 3x) | `documents` |
-| `draft` | LLM writes cited bullet points from the retrieved documents | `draft_text`, `attempts` |
-| `validate` | Rule-based checks: relevance, completeness, grounding, length | `validation` |
-| `refine` | Prepare the retry: `top_k += 2`, boost the missing topics, store feedback | `top_k`, `boost_topics`, `feedback` |
-| `finalize` | Return the validated answer | `final_answer`, `status="success"` |
-| `fallback` | Retry limit reached: return the best draft with caveats | `final_answer`, `status="fallback"` |
-| `clarify` | Request had no usable content: ask for more detail | `final_answer`, `status="needs_clarification"` |
+```python
+# 1. compile WITH a checkpointer (required)
+app = graph.compile(checkpointer=MemorySaver())
+config = {"configurable": {"thread_id": "t1"}}     # identifies this run
 
-## Conditional routing
+# 2. run -> the graph pauses inside the approval node
+app.stream(initial_state, config, stream_mode="updates")
+app.get_state(config).next        # ('approval',)  -> we are paused
 
-| After | Routing function | Condition -> next node |
-|---|---|---|
-| `intake` | `route_after_intake` | topics found -> `retrieve`; otherwise -> `clarify` |
-| `validate` | `route_after_validation` | passed -> `finalize`; failed and `attempts < max_attempts` -> `refine`; failed and limit reached -> `fallback` |
+# 3. a human decides; resume the SAME thread
+app.stream(Command(resume="approve"), config, stream_mode="updates")
+```
 
-The unconditional edge `refine -> retrieve` closes the **retry loop**. The `attempts` counter is what guarantees the loop terminates.
+Inside the node: `decision = interrupt(payload)`. The first time it **stops the graph** and surfaces `payload`
+(the approval request). On resume the node **re-runs from its first line** and `interrupt()` returns the human's reply.
+Rules that follow from that: **no side effects before `interrupt()`**, and a checkpointer + `thread_id` are mandatory.
 
-## Validation rules
+## Nodes
 
-1. **Relevance** - at least one retrieved document scores above the threshold.
-2. **Completeness** - every required topic (stemmed) appears in the draft (`MIN_COVERAGE = 1.0`).
-3. **Grounding** - the draft has citations, every cited id was actually retrieved, and every bullet is cited.
-4. **Length** - at least `MIN_WORDS` words.
+| Node | Responsibility |
+|---|---|
+| `intake` | Validate requirements, initialise counters/limits |
+| `generate` | Ask the LLM for recommendations; validate them; **catch any failure into `state["error"]`** |
+| `handle_error` | Count the failure and decide (via router) retry vs give up |
+| `approval` | `interrupt()` -> parse the human's reply (approve / reject / changes / invalid) |
+| `revise` | Prepare regeneration: *changes* keeps the approach and passes feedback; *reject* switches to the next approach |
+| `finalize` | Release the approved recommendations (`status="approved"`) |
+| `close` | Review limit reached or too many invalid replies (`status="rejected"`) |
+| `fail` | Empty input or generation kept failing (`status="failed"`) |
 
-## Design decisions / gotchas
+## Routing
 
-- **Node names must differ from state keys** in LangGraph, so node `draft` writes `draft_text`.
-- **Reducer on `trace`** (`Annotated[List[str], operator.add]`): nodes append to the audit trail instead of overwriting it.
-- Nodes return **partial updates** - only the keys they change.
-- Routing functions are **pure** (state in, label out), which makes them trivial to unit-test.
-- `top_k` starts small (2) on purpose so the demo visibly exercises the retry path; the refine step widens it.
-- The drafter is pluggable: `MockLLM` (offline, deterministic) or `OpenAILLM` (auto-selected when `OPENAI_API_KEY` is set).
+| After | Condition -> next |
+|---|---|
+| `intake` | requirements present -> `generate`; empty -> `fail` |
+| `generate` | no error -> `approval`; error -> `handle_error` |
+| `handle_error` | `error_retries <= max_error_retries` -> `generate`; else `fail` |
+| `approval` | approve -> `finalize`; invalid -> `approval` (re-ask) or `close` after 3 in a row; reject/changes -> `revise`, or `close` when `review_rounds >= max_review_rounds` |
+
+## Retry & error handling
+
+| Situation | Behaviour |
+|---|---|
+| LLM exception / timeout / malformed JSON / too few items | `generate` records the error -> up to `max_error_retries` automatic retries -> `fail` |
+| Human **requests changes** | feedback is sent to the LLM; extras from earlier rounds are kept; counts as a review round |
+| Human **rejects** | a different approach is proposed (managed cloud -> open source -> hybrid); counts as a review round |
+| Too many rejections | `close` - nothing is approved, last proposal shown "for reference only" |
+| Human reply is garbage (`"maybe"`, *changes* without feedback) | ignored, question re-asked; `close` after 3 invalid replies in a row |
+
+Counters are reset where it matters: a successful generation resets `error_retries`, a valid reply resets `invalid_inputs`.
+
+## Gotchas
+
+- Node names must differ from state keys (`approval` node writes `human_decision`).
+- `decision_history` and `trace` use an `operator.add` reducer - nodes append instead of overwrite.
+- `MemorySaver` lives in RAM: a pause survives across calls in the same process, not across restarts. Use a SQLite/Postgres checkpointer for that.
+- Paused state is per `thread_id`; different threads never interfere.
