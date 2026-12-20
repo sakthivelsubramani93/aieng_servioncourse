@@ -1,2 +1,5 @@
-langgraph>=0.4      # interrupt() / Command(resume=...) / MemorySaver
-openai>=1.0         # optional - only for a real LLM
+# The from-scratch server, client, host, demo and tests need NO third-party packages (Python 3.9+).
+#
+# Optional: the official SDK files (mcp_lab/server_sdk.py, mcp_lab/client_sdk.py) and notebook sections 11-12.
+# `pip install mcp` installs SDK v2 (Python 3.11+); the [cli] extra adds the `mcp dev` / `mcp run` commands.
+# mcp[cli]>=2.0

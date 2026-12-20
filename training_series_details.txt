@@ -1,35 +1,37 @@
-🚀 Day 14/30 – Human Approval: Human-in-the-Loop AI Agents
-Yesterday, we explored LangGraph basics and built workflows using StateGraph, nodes, edges, and conditional routing. Today's focus is on Human-in-the-Loop (HITL) AI Agents, where human approval is integrated into automated workflows to ensure better control, accuracy, and accountability before critical actions are executed. 🤖
+🚀 Day 15/30 – MCP Fundamentals (Model Context Protocol)
+ 
+Yesterday, we explored Human-in-the-Loop AI Agents and implemented approval checkpoints using LangGraph. Today, we're moving into Model Context Protocol (MCP), an important concept in modern AI engineering that enables AI agents to connect with external tools, data sources, and services through a standardized interface. 🤖
  
 📊 Key Concepts
-🔹 Human-in-the-Loop (HITL): Integrating human decision-making into AI workflows to review and approve important actions.
-🔹 Interrupts: Pausing an agent's execution at specific checkpoints until human input or approval is received.
-🔹 Approval Checkpoints: Ensuring AI-generated recommendations are reviewed before proceeding with implementation.
-🔹 Retry Mechanisms: Allowing agents to retry failed operations or regenerate recommendations based on feedback.
-🔹 Error Handling: Managing failures gracefully and providing alternative execution paths when something goes wrong.
-🔹 Workflow Resumption: Resuming agent execution from a paused state after receiving human approval or feedback.
+🔹 Model Context Protocol (MCP): An open standard that enables AI applications to securely connect with external tools, resources, and systems.
+🔹 MCP Host: The AI application that manages connections to MCP servers and coordinates interactions.
+🔹 MCP Client: The component within the host that establishes and maintains communication with an MCP server.
+🔹 MCP Server: Exposes tools, resources, and prompts that AI applications can discover and use.
+🔹 MCP Tools: Functions that allow AI agents to perform actions such as searching documents, querying databases, or calling APIs.
+🔹 MCP Resources: Structured access to information such as files, documents, and application data.
+🔹 MCP Prompts: Reusable prompt templates that help standardize interactions and workflows.
+🔹 MCP Architecture: Understanding how hosts, clients, and servers communicate to enable standardized AI integrations.
  
 💻 Hands-on Task
-Enhance the existing LangGraph workflow by implementing a human approval checkpoint before accepting AI-generated implementation recommendations.
-The workflow should:
- 
-✅ Generate implementation recommendations based on user requirements.
-✅ Pause execution and request human approval.
-✅ Allow users to Approve, Reject, or Request Changes.
-✅ Resume execution only after approval.
-✅ Implement retry and error-handling mechanisms for rejected or failed recommendations.
-✅ Display the final approved recommendations.
+Study the MCP architecture and run a trusted sample MCP server in a local sandbox environment.
+The exercise should include:
+✅ Understand the MCP Host → Client → Server architecture.
+✅ Set up and run a trusted sample MCP server locally.
+✅ Connect an MCP-compatible client to the server.
+✅ Explore available tools, resources, and prompts.
+✅ Execute a sample tool call and observe the response.
+✅ Document how MCP enables standardized communication between AI agents and external systems.
  
 ✅ Deliverables
-• Human approval checkpoint demo
-• LangGraph interrupt and resume implementation
-• Approval / rejection workflow
-• Retry and error-handling logic
-• Sample execution demonstrating human intervention
+• MCP architecture note
+• MCP Host/Client/Server interaction diagram
+• Local MCP server setup details
+• Sample tool execution results
+• Key observations and learnings
  
-🎥 Watch: LangGraph interrupt: Making it easier to build human-in-the-loop agents
-👨‍🏫 Instructor: LangChain
-⏱️ Duration: 7.8 mins (Backup video available: 8 mins)
-💡 Key Takeaway: A powerful AI agent should not only be autonomous but also accountable. Human-in-the-loop mechanisms ensure that critical decisions remain under human control, making AI systems safer, more reliable, and suitable for enterprise applications.
+🎥 Watch: MCP Crash Course: Model Context Protocol Explained (Simply)
+👨‍🏫 Instructor: Tech With Sam
+⏱️ Duration: 26.8 mins (Backup video available: 8 mins)
+💡 Key Takeaway: MCP provides a standardized way for AI agents to interact with external tools and data sources. Instead of building separate integrations for every application, MCP enables reusable and scalable connections, making AI systems easier to integrate and maintain.
  
-Learning URL: https://www.youtube.com/watch?v=6t7YJcEFUIY
+Learning URL: https://www.youtube.com/watch?v=JJK_XtQpd1g
