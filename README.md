@@ -1,84 +1,43 @@
-# Multi-Agent Collaboration: CrewAI vs LangGraph
+# Day 18 - Integrated multi-agent workflow v1 (LangGraph supervisor)
 
-A 3-role multi-agent prototype, implemented **twice** (CrewAI and LangGraph) so the frameworks can be compared on the same workflow, with the same schemas, prompts, tools, retrieval and checks. Runs on a free local model with Ollama.
+**Requirement analysis -> Knowledge retrieval -> Solution design**, orchestrated by a supervisor with intelligent routing, shared state, bounded loops, timeouts, retries, fallbacks and one consolidated output. Offline and deterministic: no API key, no network.
 
-> **Safety:** use only approved tools and never send confidential or personal data to an LLM. The knowledge base is a fictional product ("Zentrix Cloud"). CrewAI telemetry is disabled by this repo. Check with IT before installing software on a company laptop.
+![workflow](docs/workflow.png)
 
-## The workflow
-
-```
-User request ─► Agent 1 Requirement Analyst ─► Specification
-             ─► Agent 2 Technical Researcher (search_documents, calculate) ─► ResearchNotes (cited)
-             ─► Agent 3 Solution Reviewer ─► ReviewReport
-                   │  automatic checks: every must-have covered? every citation retrieved?
-                   ├─ revise (bounded) ─► back to the Researcher with the issues
-                   └─ approve / out of rounds ─► consolidated implementation recommendations
-```
-
-| Deliverable | Where |
-|---|---|
-| Functional 3-role prototype | `multiagent/crew/build.py` (CrewAI), `multiagent/graph/build.py` (LangGraph) |
-| Agent roles and task definitions | `multiagent/common/roles.py`, `docs/roles_and_tasks.md` |
-| Communication and handoff implementation | `Task(context=...)` + callbacks (CrewAI); shared state + reducers (LangGraph); both log a `HandoffEvent` trace |
-| CrewAI vs LangGraph comparison | `docs/crewai_vs_langgraph.md` |
-| Sample execution results | run `python -m examples.run_both` (real model). `outputs/example_scripted_*.md` are scripted demos |
-| Trade-offs and recommendation | `docs/recommendation.md` |
-
-## Quick start
-
+## Run it
 ```bash
-# 1. Ollama (free, local). Install from https://ollama.com, then:
-OLLAMA_CONTEXT_LENGTH=8192 ollama serve &     # long agent prompts need a bigger context than the default
-ollama pull llama3.1:8b                       # default model (~5 GB). 3B-class models often fail at tool use
-ollama pull nomic-embed-text                  # only needed for --retrieval hybrid
-
-# 2. Python 3.10+
-python -m venv .venv && source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-
-# 3. Run
-python -m examples.offline_demo                 # no LLM needed: both frameworks with a scripted model
-python -m examples.run_langgraph --sample order_sync
-python -m examples.run_crewai --sample order_sync -v        # -v shows the agents working
-python -m examples.run_both                     # all sample requests x both frameworks -> outputs/
-python -m examples.run_langgraph "We need EU data residency and webhooks on a $100 budget"
+pip install -r requirements.txt        # langgraph (tested 1.3.5, Python 3.13), pytest
+python run_demo.py                     # 7 scenarios -> outputs/sample_executions.txt, outputs/final_example.json
+python -m pytest -q tests              # 14 tests
 ```
+Or open `notebook/day18_orchestration_colab.ipynb` in Colab and Run all (it writes the files itself).
 
-Environment variables: `LLM_MODEL` (default `llama3.1:8b`), `OLLAMA_HOST`, `EMBED_MODEL`, `NUM_CTX` (default 8192).
+## How it works
+| Piece | Where | What |
+|---|---|---|
+| Shared state | `graph.py: State` | one `TypedDict`: request, spec, evidence, design, review, attempts, step, deadline, status; `trace` and `errors` are append-only (reducer `operator.add`) so every stage can see what happened |
+| Stage 1 analyze | `agents.analyze_requirements` | request -> objectives (O1..), constraints, business domains, open questions |
+| Stage 2 retrieve | `agents.retrieve_knowledge` | BM25 per objective over `kb/` (reused from Day 16), min-score filter, evidence items carry `doc#section` ids |
+| Stage 3 design | `agents.design_solution` | one recommendation per objective, each with steps and references; objectives without evidence are flagged `grounded: false` |
+| Reviewer | `agents.review_design` | checks every objective is grounded and every reference exists in the evidence |
+| Supervisor | `graph.supervisor` | pure routing function over state (no domain work); every decision is logged with its reason |
+| Final output | `graph.finalize` | status + reason, recommendations, deduplicated references, gaps, steps used, errors |
 
-## Layout
+**Routing** (supervisor): no spec -> analyze; no known business domain -> `clarify` (asks the user, skips retrieval); no evidence -> retrieve; no design -> design; unchecked -> review; review fails with ungrounded objectives -> retrieve again *for those objectives only* (synonym + domain widening); otherwise finalize.
 
-```
-fde-day17-multi-agent/
-├── multiagent/
-│   ├── common/      # schemas, roles/tasks, tools, retrieval, checks, report, Ollama client, scripted mock server
-│   ├── crew/        # CrewAI implementation
-│   ├── graph/       # LangGraph implementation
-│   └── scenario.py  # scripted replies for the offline demo and tests
-├── data/            # fictional knowledge base (10 docs) + sample requests
-├── docs/            # roles_and_tasks.md, crewai_vs_langgraph.md, recommendation.md, langgraph_graph.mmd
-├── examples/        # offline_demo, run_crewai, run_langgraph, run_both
-├── tests/           # 33 offline tests that run the REAL frameworks against a scripted server
-├── notebooks/Day17_Multi_Agent_Colab.ipynb
-└── outputs/
-```
+**Controls**
+- *Bounded loops:* `max_steps=14` supervisor decisions; `max_retrieval_rounds=2` refinements (so at most 3 retrievals); then it finalizes with gaps flagged. Tested.
+- *Timeouts:* each worker runs with a `5s` limit and the run has a `30s` deadline (`config.py`).
+- *Errors:* each worker gets 2 retries with exponential backoff. Retrieval has a fallback (keep prior evidence, mark `degraded`); analyze/design/review have none, so a hard failure terminates cleanly with `status=terminated` and a reason.
+- *Statuses:* `complete`, `complete_with_gaps`, `complete_degraded`, `needs_clarification`, `terminated`. The output never claims more than was achieved.
 
-## Design decisions
+## Results (real runs, see `outputs/sample_executions.txt`)
+Scenarios: happy path (5 steps) · ambiguous request routed to clarification · refinement that succeeds (`misplacing hardware` -> finds the lost-device policy on round 2) · unanswerable objective stops after 2 refinements with the gap flagged · retriever failing twice then recovering by retry · retriever hanging, cut at 0.3 s and degraded (0.67 s total vs a 3 s hang) · step budget cut-off. 14/14 tests pass, also from a fresh unzip.
 
-- **Same contract, two frameworks.** One set of Pydantic schemas and one role/task text means differences in the output come from the framework, not the prompt. `tests/test_parity.py` asserts identical handoffs, outputs and report structure.
-- **The scripted server.** `multiagent/common/mock_server.py` speaks both wire formats (Ollama `/api/chat` for LangGraph, OpenAI-compatible `/v1/chat/completions` with tool calls for CrewAI), so tests run the real CrewAI and LangGraph code paths without a model. Its replies are authored by hand: it proves the wiring, not model quality.
-- **Deterministic reviewer checks.** An LLM reviewer can miss a requirement. Coverage and citation checks override an approval and force a revision.
-- **Researcher tool use differs on purpose.** In CrewAI the agent chooses its tool calls (ReAct-style with native function calling). In LangGraph a node plans queries, runs the tools in code and then synthesises. That is a genuine framework difference and is discussed in the comparison doc.
-
-## Tests
-
-```bash
-pip install -r requirements-dev.txt && pytest -q
-```
-
-## Known limits
-
-- Real-model behaviour was not tested. Small models may produce invalid JSON, skip tool calls or ignore citation rules; `run_both.py` records failures instead of crashing.
-- Both frameworks change fast (verified with crewai 1.15.x and langgraph 1.3.x).
-- Retrieval is TF-IDF by default (`--retrieval hybrid` adds embeddings). The citation check proves a source was retrieved, not that it supports the claim.
-- The review loop is bounded (`--max-revisions`, default 1). No persistence, streaming or concurrency.
+## Honest limits
+- **No LLM.** The agents are rule-based stand-ins (keyword/regex analysis, template design text). The orchestration is real; the "intelligence" is not. Each worker is replaceable through `build_graph(workers={...})` as long as it returns the same partial-state shape. I have not tested LLM-backed workers.
+- **Retrieval quality is only BM25.** In the happy-path run the "lost laptop" objective's top hit is the onboarding guide (it mentions laptops); the correct security-policy passage is second. Recommendations quote passages; they don't reason about them.
+- **Timeouts cannot kill threads.** A timed-out call is abandoned and its result discarded, but the thread may keep running until it finishes.
+- **Refinement is modest.** Widening uses a small hand-written synonym table plus domain words, and a relevance guard stops domain words alone from grounding an objective. It helps on the cases I tested, not in general.
+- Not tested: concurrency (parallel branches), persistence/checkpointing, human-in-the-loop interrupts, a LangGraph prebuilt `langgraph-supervisor` agent. I wrote the supervisor as an explicit router so the logic is visible.
+- I did not watch the course video.

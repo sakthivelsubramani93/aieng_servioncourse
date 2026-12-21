@@ -1,8 +1,2 @@
-# Verified with crewai 1.15.x and langgraph 1.3.x (APIs change quickly, pin if you need reproducibility)
-crewai>=1.15
-langgraph>=1.3
-pydantic>=2.5
-requests>=2.31
-numpy>=1.26
-pandas>=2.1
-tabulate>=0.9
+langgraph>=1.0
+pytest

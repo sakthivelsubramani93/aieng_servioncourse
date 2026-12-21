@@ -1,0 +1,159 @@
+
+==============================================================================
+1. Happy path (3 stages, no retries)
+request: We must set up a process so a lost laptop is reported quickly. Ensure customer data breach notifications go out within 72 hours. Create a travel expense approval flow.
+
+STATUS: complete  |  steps=5  attempts={'analyze': 1, 'retrieve': 1, 'design': 1, 'review': 1}  wall=0.01s
+reason: all objectives grounded
+trace:
+  supervisor[1] -> analyze: no specification yet
+  analyze: ok (try 1)
+  supervisor[2] -> retrieve: no evidence yet
+  retrieve: ok (try 1)
+  supervisor[3] -> design: evidence available, no design yet
+  design: ok (try 1)
+  supervisor[4] -> review: design needs checking
+  review: ok (try 1)
+  supervisor[5] -> finalize: review passed
+  [O1] GROUNDED: Implement 'We must set up a process so a lost laptop is reported quickly' by following the documented policy.
+       - Apply rule from onboarding_guide.md / First week checklist: On day one you meet your onboarding buddy, set up your laptop with IT, and complete the se
+       refs: ['onboarding_guide.md#First week checklist', 'it_security_policy.md#Reporting security incidents']
+  [O2] GROUNDED: Implement 'Ensure customer data breach notifications go out within 72 hours' by following the documented policy.
+       - Apply rule from customer_data_handling.md / Breach notification: Affected customers must be notified of a confirmed personal data breach without undue
+       refs: ['customer_data_handling.md#Breach notification', 'it_security_policy.md#Reporting security incidents']
+  [O3] GROUNDED: Implement 'Create a travel expense approval flow' by following the documented policy.
+       - Apply rule from expense_policy.md / Submitting and reimbursement: Submit expense reports in the finance portal within 30 days of the purchase. Approve
+       refs: ['expense_policy.md#Submitting and reimbursement', 'expense_policy.md#Travel booking']
+
+==============================================================================
+2. Routing: ambiguous request -> clarification, retrieval never runs
+request: Please build me something really amazing for the company.
+
+STATUS: needs_clarification  |  steps=2  attempts={'analyze': 1}  wall=0.01s
+reason: Which business area (security, data, incident, expenses, onboarding, support) does this concern?
+trace:
+  supervisor[1] -> analyze: no specification yet
+  analyze: ok (try 1)
+  supervisor[2] -> clarify: no known business domain in request: ask user instead of guessing
+  questions: ['Which business area (security, data, incident, expenses, onboarding, support) does this concern?']
+
+==============================================================================
+3. Bounded refine loop: synonym refinement succeeds
+request: Ensure staff know what to do after misplacing hardware.
+
+STATUS: complete  |  steps=8  attempts={'analyze': 1, 'retrieve': 2, 'design': 2, 'review': 2}  wall=0.01s
+reason: all objectives grounded
+trace:
+  supervisor[1] -> analyze: no specification yet
+  analyze: ok (try 1)
+  supervisor[2] -> retrieve: no evidence yet
+  retrieve: ok (try 1)
+  supervisor[3] -> design: evidence available, no design yet
+  design: ok (try 1)
+  supervisor[4] -> review: design needs checking
+  review: ok (try 1)
+  supervisor[5] -> retrieve: objectives ['O1'] ungrounded: refine retrieval (round 1/2)
+  retrieve: ok (try 1)
+  supervisor[6] -> design: evidence available, no design yet
+  design: ok (try 1)
+  supervisor[7] -> review: design needs checking
+  review: ok (try 1)
+  supervisor[8] -> finalize: review passed
+  [O1] GROUNDED: Implement 'Ensure staff know what to do after misplacing hardware' by following the documented policy.
+       - Apply rule from it_security_policy.md / Multi-factor authentication: Multi-factor authentication is mandatory for email, VPN and the code repository. 
+       refs: ['it_security_policy.md#Multi-factor authentication', 'onboarding_guide.md#Equipment']
+
+==============================================================================
+4. Bounded refine loop: unanswerable objective, stops after 2 refinements, gap flagged
+request: Create a plan for the new hire first week. Improve morale with unicorn parties.
+
+STATUS: complete_with_gaps  |  steps=11  attempts={'analyze': 1, 'retrieve': 3, 'design': 3, 'review': 3}  wall=0.01s
+reason: objectives without supporting documents: ['O2']
+trace:
+  supervisor[1] -> analyze: no specification yet
+  analyze: ok (try 1)
+  supervisor[2] -> retrieve: no evidence yet
+  retrieve: ok (try 1)
+  supervisor[3] -> design: evidence available, no design yet
+  design: ok (try 1)
+  supervisor[4] -> review: design needs checking
+  review: ok (try 1)
+  supervisor[5] -> retrieve: objectives ['O2'] ungrounded: refine retrieval (round 1/2)
+  retrieve: ok (try 1)
+  supervisor[6] -> design: evidence available, no design yet
+  design: ok (try 1)
+  supervisor[7] -> review: design needs checking
+  review: ok (try 1)
+  supervisor[8] -> retrieve: objectives ['O2'] ungrounded: refine retrieval (round 2/2)
+  retrieve: ok (try 1)
+  supervisor[9] -> design: evidence available, no design yet
+  design: ok (try 1)
+  supervisor[10] -> review: design needs checking
+  review: ok (try 1)
+  supervisor[11] -> finalize: review still failing and loop budget spent / degraded: ship with gaps flagged
+  [O1] GROUNDED: Implement 'Create a plan for the new hire first week' by following the documented policy.
+       - Apply rule from onboarding_guide.md / Mentoring: Every new hire has an onboarding buddy for the first 3 months and a monthly check-in with their manag
+       refs: ['onboarding_guide.md#Mentoring', 'employee_handbook.md#Remote work']
+  [O2] UNGROUNDED: No supporting document found for 'Improve morale with unicorn parties'. Treat as an assumption and confirm with the owner before building.
+
+==============================================================================
+5. Error handling: retrieval fails twice, retry succeeds
+request: Ensure a lost laptop is reported quickly.
+(retriever fails on tries 1-2 by injection)
+STATUS: complete  |  steps=5  attempts={'analyze': 1, 'retrieve': 1, 'design': 1, 'review': 1}  wall=0.16s
+reason: all objectives grounded
+trace:
+  supervisor[1] -> analyze: no specification yet
+  analyze: ok (try 1)
+  supervisor[2] -> retrieve: no evidence yet
+  retrieve: ok (try 3)
+  supervisor[3] -> design: evidence available, no design yet
+  design: ok (try 1)
+  supervisor[4] -> review: design needs checking
+  review: ok (try 1)
+  supervisor[5] -> finalize: review passed
+errors:
+  retrieve/ConnectionError: vector store unreachable (injected) (try 1)
+  retrieve/ConnectionError: vector store unreachable (injected) (try 2)
+  [O1] GROUNDED: Implement 'Ensure a lost laptop is reported quickly' by following the documented policy.
+       - Apply rule from it_security_policy.md / Multi-factor authentication: Multi-factor authentication is mandatory for email, VPN and the code repository. 
+       refs: ['it_security_policy.md#Multi-factor authentication']
+
+==============================================================================
+6. Timeout + fallback: retriever hangs, 0.3s node limit
+request: Ensure a lost laptop is reported quickly.
+(retriever sleeps 3s by injection)
+STATUS: complete_degraded  |  steps=5  attempts={'analyze': 1, 'retrieve': 1, 'design': 1, 'review': 1}  wall=0.67s
+reason: retrieval unavailable: recommendations are ungrounded; objectives without supporting documents: ['O1']
+trace:
+  supervisor[1] -> analyze: no specification yet
+  analyze: ok (try 1)
+  supervisor[2] -> retrieve: no evidence yet
+  retrieve: FAILED -> fallback
+  supervisor[3] -> design: evidence available, no design yet
+  design: ok (try 1)
+  supervisor[4] -> review: design needs checking
+  review: ok (try 1)
+  supervisor[5] -> finalize: review still failing and loop budget spent / degraded: ship with gaps flagged
+errors:
+  retrieve/Timeout: > 0.30s (try 1)
+  retrieve/Timeout: > 0.30s (try 2)
+  [O1] UNGROUNDED: No supporting document found for 'Ensure a lost laptop is reported quickly'. Treat as an assumption and confirm with the owner before building.
+
+==============================================================================
+7. Step budget: run cut off, output labelled
+request: Ensure a lost laptop is reported quickly.
+
+STATUS: complete_with_gaps  |  steps=4  attempts={'analyze': 1, 'retrieve': 1, 'design': 1}  wall=0.01s
+reason: design was not reviewed (budget or timeout)
+trace:
+  supervisor[1] -> analyze: no specification yet
+  analyze: ok (try 1)
+  supervisor[2] -> retrieve: no evidence yet
+  retrieve: ok (try 1)
+  supervisor[3] -> design: evidence available, no design yet
+  design: ok (try 1)
+  supervisor[4] -> finalize: step budget 3 exhausted
+  [O1] GROUNDED: Implement 'Ensure a lost laptop is reported quickly' by following the documented policy.
+       - Apply rule from it_security_policy.md / Multi-factor authentication: Multi-factor authentication is mandatory for email, VPN and the code repository. 
+       refs: ['it_security_policy.md#Multi-factor authentication']
