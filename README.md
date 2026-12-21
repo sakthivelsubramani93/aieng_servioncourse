@@ -1,63 +1,84 @@
-# Day 16 - Local MCP server with two read-only tools (Python, FastMCP)
+# Multi-Agent Collaboration: CrewAI vs LangGraph
 
-A local Model Context Protocol server over **stdio** exposing:
+A 3-role multi-agent prototype, implemented **twice** (CrewAI and LangGraph) so the frameworks can be compared on the same workflow, with the same schemas, prompts, tools, retrieval and checks. Runs on a free local model with Ollama.
 
-| Tool | What it does | Required args | Optional args |
-|---|---|---|---|
-| `search_documents` | BM25 keyword search over a local knowledge base (8 policy/runbook/FAQ files from Day 11). Returns file, section, score, passage. | `query` (1-300 chars) | `top_k` (1-10, default 3), `document` (bare filename) |
-| `get_checklist` | Returns a checklist for a scenario (`onboarding`, `incident_response`, `expense_report`, `security_review`), extended by requirement tags (e.g. `remote`, `travel`, `customer-data`). | `scenario` | `requirements` (list, max 10 tags) |
+> **Safety:** use only approved tools and never send confidential or personal data to an LLM. The knowledge base is a fictional product ("Zentrix Cloud"). CrewAI telemetry is disabled by this repo. Check with IT before installing software on a company laptop.
 
-Both tools carry MCP annotations `readOnlyHint=true, destructiveHint=false` and a plain-language description (visible to the model).
+## The workflow
+
+```
+User request ─► Agent 1 Requirement Analyst ─► Specification
+             ─► Agent 2 Technical Researcher (search_documents, calculate) ─► ResearchNotes (cited)
+             ─► Agent 3 Solution Reviewer ─► ReviewReport
+                   │  automatic checks: every must-have covered? every citation retrieved?
+                   ├─ revise (bounded) ─► back to the Researcher with the issues
+                   └─ approve / out of rounds ─► consolidated implementation recommendations
+```
+
+| Deliverable | Where |
+|---|---|
+| Functional 3-role prototype | `multiagent/crew/build.py` (CrewAI), `multiagent/graph/build.py` (LangGraph) |
+| Agent roles and task definitions | `multiagent/common/roles.py`, `docs/roles_and_tasks.md` |
+| Communication and handoff implementation | `Task(context=...)` + callbacks (CrewAI); shared state + reducers (LangGraph); both log a `HandoffEvent` trace |
+| CrewAI vs LangGraph comparison | `docs/crewai_vs_langgraph.md` |
+| Sample execution results | run `python -m examples.run_both` (real model). `outputs/example_scripted_*.md` are scripted demos |
+| Trade-offs and recommendation | `docs/recommendation.md` |
 
 ## Quick start
-```bash
-pip install -r requirements.txt          # mcp>=1.2,<2  (see note below), pydantic, pytest
-python client/run_client.py              # real MCP client <-> server over stdio, writes outputs/sample_outputs.txt
-python -m pytest -q tests                # 44 tests
-```
-Or open `notebook/day16_mcp_server_colab.ipynb` in Google Colab and Run all (it writes all files itself).
 
-**SDK version note:** `mcp` 2.x renamed `FastMCP` to `MCPServer`. This project uses the 1.x API (`from mcp.server.fastmcp import FastMCP`), which is what most tutorials/the course use, so `requirements.txt` pins `mcp<2`. Tested with mcp 1.30.0, Python 3.13.
+```bash
+# 1. Ollama (free, local). Install from https://ollama.com, then:
+OLLAMA_CONTEXT_LENGTH=8192 ollama serve &     # long agent prompts need a bigger context than the default
+ollama pull llama3.1:8b                       # default model (~5 GB). 3B-class models often fail at tool use
+ollama pull nomic-embed-text                  # only needed for --retrieval hybrid
+
+# 2. Python 3.10+
+python -m venv .venv && source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+# 3. Run
+python -m examples.offline_demo                 # no LLM needed: both frameworks with a scripted model
+python -m examples.run_langgraph --sample order_sync
+python -m examples.run_crewai --sample order_sync -v        # -v shows the agents working
+python -m examples.run_both                     # all sample requests x both frameworks -> outputs/
+python -m examples.run_langgraph "We need EU data residency and webhooks on a $100 budget"
+```
+
+Environment variables: `LLM_MODEL` (default `llama3.1:8b`), `OLLAMA_HOST`, `EMBED_MODEL`, `NUM_CTX` (default 8192).
 
 ## Layout
+
 ```
-server/mcp_server.py   FastMCP server: tool schemas, descriptions, annotations (stdio)
-server/core.py         BM25 index, checklist builder, all validation (no MCP imports)
-client/mcp_client.py   reusable stdio client helper (official SDK ClientSession)
-client/run_client.py   demo + error cases + read-only hash proof -> outputs/sample_outputs.txt
-data/kb/               knowledge base (.md/.txt)         data/checklists.json  checklist templates
-tests/                 test_core.py (unit) + test_mcp_e2e.py (real client + real server subprocess)
-outputs/               sample_outputs.txt (real run), test_results.txt
-notebook/              Colab notebook
+fde-day17-multi-agent/
+├── multiagent/
+│   ├── common/      # schemas, roles/tasks, tools, retrieval, checks, report, Ollama client, scripted mock server
+│   ├── crew/        # CrewAI implementation
+│   ├── graph/       # LangGraph implementation
+│   └── scenario.py  # scripted replies for the offline demo and tests
+├── data/            # fictional knowledge base (10 docs) + sample requests
+├── docs/            # roles_and_tasks.md, crewai_vs_langgraph.md, recommendation.md, langgraph_graph.mmd
+├── examples/        # offline_demo, run_crewai, run_langgraph, run_both
+├── tests/           # 33 offline tests that run the REAL frameworks against a scripted server
+├── notebooks/Day17_Multi_Agent_Colab.ipynb
+└── outputs/
 ```
 
-## Setup notes: connecting a host
-Use absolute paths. stdout is the protocol channel, so the server logs only to stderr.
-- **Claude Code:** `claude mcp add northwind-knowledge -- python3 -I /ABS/PATH/server/mcp_server.py`
-- **Claude Desktop** (`claude_desktop_config.json`):
-  `{"mcpServers": {"northwind-knowledge": {"command": "python3", "args": ["-I", "/ABS/PATH/server/mcp_server.py"]}}}`
-  (if the system python lacks `mcp`, point `command` at the venv's python.)
-- **MCP Inspector:** `npx @modelcontextprotocol/inspector python3 server/mcp_server.py`
+## Design decisions
 
-## Validation (two layers)
-1. **Schema layer (pydantic via FastMCP):** required `query`/`scenario`, types, `top_k` 1-10, query length 1-300, max 10 requirements. Visible in `tools/list` as JSON Schema (`required`, `minLength`, `maximum`...).
-2. **Semantic layer (`core.py`):** blank/whitespace query, stopword-only query, unknown scenario/document (error lists valid values), path traversal (`../`, `/`, `\`) rejected - `document` is checked against an allow-list of indexed filenames anyway.
-Every failure becomes an MCP tool result with `isError=true` and a readable message; the server keeps running. Unknown requirement tags are *not* errors: they are returned in `requirements_ignored`. No match is *not* an error: `results: []`.
+- **Same contract, two frameworks.** One set of Pydantic schemas and one role/task text means differences in the output come from the framework, not the prompt. `tests/test_parity.py` asserts identical handoffs, outputs and report structure.
+- **The scripted server.** `multiagent/common/mock_server.py` speaks both wire formats (Ollama `/api/chat` for LangGraph, OpenAI-compatible `/v1/chat/completions` with tool calls for CrewAI), so tests run the real CrewAI and LangGraph code paths without a model. Its replies are authored by hand: it proves the wiring, not model quality.
+- **Deterministic reviewer checks.** An LLM reviewer can miss a requirement. Coverage and citation checks override an approval and force a revision.
+- **Researcher tool use differs on purpose.** In CrewAI the agent chooses its tool calls (ReAct-style with native function calling). In LangGraph a node plans queries, runs the tools in code and then synthesises. That is a genuine framework difference and is discussed in the comparison doc.
 
-## Read-only verification
-- `outputs/sample_outputs.txt`: SHA-256 of all 9 files under `data/` before and after 5 good + 13 bad calls (plus a final health call): identical.
-- `tests/test_mcp_e2e.py` repeats the hash check; `test_core_has_no_write_apis` fails if the source contains write/delete/subprocess APIs; another test asserts no tool name contains write/delete/update/create/save.
-- Honest caveat: the "no write APIs" test is a source grep (a guard rail, not a sandbox). The real guarantee is that the code only ever reads files. Running the server under an OS user without write permission on `data/` would enforce it.
+## Tests
 
-## Results (from real runs, see outputs/)
-- 44 tests passed (unit + real stdio client).
-- 2 tools discovered via `tools/list`; both called successfully via `tools/call`.
-- 13 invalid calls (missing/empty/oversized/wrong-type args, bad enum, path traversal, unknown tool) all returned errors; a normal call right after still worked.
+```bash
+pip install -r requirements-dev.txt && pytest -q
+```
 
-## Honest limits
-- **Not tested inside Claude Desktop or a model-driven host.** I tested with the official MCP Python client over stdio and verified `claude mcp add` accepts the command, but its health check needs an interactive folder-trust step I could not do here, so no LLM actually chose and called these tools in my testing.
-- Search is keyword BM25, not semantic: paraphrases without shared words can miss, and short passages can outrank the best one (e.g. "password length" ranks a support-playbook paragraph above the security policy's Passwords section in my run). Fine for a demo; Day 9/11's hybrid retrieval would fix it.
-- The index is built once at server start; if you edit `data/kb/`, restart the server.
-- Checklist items are marked `origin: kb` (derived by hand from the KB documents) or `template-addition` (generic extras, 3 of them). They are not generated on the fly by an LLM, and I did not re-verify them against future edits of the KB.
-- stdio only (no HTTP/SSE transport, no auth).
-- Company data is the fictional "Northwind" sample from Day 11 (the PDF was converted to markdown text).
+## Known limits
+
+- Real-model behaviour was not tested. Small models may produce invalid JSON, skip tool calls or ignore citation rules; `run_both.py` records failures instead of crashing.
+- Both frameworks change fast (verified with crewai 1.15.x and langgraph 1.3.x).
+- Retrieval is TF-IDF by default (`--retrieval hybrid` adds embeddings). The citation check proves a source was retrieved, not that it supports the claim.
+- The review loop is bounded (`--max-revisions`, default 1). No persistence, streaming or concurrency.

@@ -1,36 +1,43 @@
-🚀 Day 16/30 – MCP Tool Integration: Building MCP Servers with Python
+🚀 Day 17/30 – Multi-Agent Collaboration: CrewAI vs LangGraph
  
-Yesterday, we explored MCP fundamentals and understood how MCP hosts, clients, and servers communicate. Today's focus is on building an MCP server using Python, exposing tools through standardized interfaces, and implementing input validation to ensure secure and reliable AI agent integrations. 🤖
+Yesterday, we explored MCP tool integration and built Python-based MCP servers to expose tools for AI agents. Today's focus is on Multi-Agent Collaboration, where multiple specialized AI agents work together, share responsibilities, and coordinate tasks to solve complex problems. 🤖
+ 
+We'll also explore CrewAI and LangGraph, understanding how these frameworks approach multi-agent orchestration and when to use each.
  
 📊 Key Concepts
-🔹 Python MCP SDK: A Python library that helps developers build MCP servers and clients to integrate AI applications with external tools.
-🔹 FastMCP: A simplified framework for creating MCP servers and exposing Python functions as tools.
-🔹 Tool Schemas: Define tool names, descriptions, input parameters, and expected data types so AI agents can discover and use tools correctly.
-🔹 Input Validation: Ensures that incoming tool requests contain valid parameters before execution.
-🔹 Read-Only Tools: Allow AI agents to retrieve information without modifying underlying data or systems.
-🔹 Tool Discovery: Enables MCP clients to identify available tools and understand their capabilities.
-🔹 Error Handling: Manages invalid inputs, unavailable resources, and execution failures gracefully.
+🔹 Multi-Agent Systems: Multiple AI agents collaborate to accomplish tasks that require different skills, responsibilities, or expertise.
+🔹 CrewAI Fundamentals: A framework for building collaborative AI agents with defined roles, goals, and tasks.
+🔹 Agent Roles: Assigning specific responsibilities to agents, such as Requirement Analyst, Researcher, and Reviewer.
+🔹 Task Delegation: Breaking complex objectives into smaller tasks and assigning them to specialized agents.
+🔹 Agent Handoffs: Transferring information, context, and task ownership between agents during execution.
+🔹 LangGraph vs CrewAI: Understanding the differences between graph-based workflow orchestration and role-based agent collaboration.
+🔹 Multi-Agent Coordination: Managing communication, shared context, dependencies, and execution flow between agents.
+🔹 Framework Trade-offs: Comparing flexibility, implementation complexity, control, debugging, and scalability.
  
 💻 Hands-on Task
-Build a local MCP server using Python MCP SDK / FastMCP that exposes two read-only tools.
+Build a 3-role Multi-Agent Prototype using CrewAI or LangGraph.
 The implementation should include:
-✅ Document Search Tool: Accept a search query and retrieve relevant information from a local knowledge source.
-✅ Checklist Tool: Generate or retrieve a checklist based on user requirements without modifying source data.
-✅ Define appropriate tool schemas with clear descriptions and input parameters.
-✅ Implement input validation to handle missing or invalid inputs.
-✅ Connect an MCP-compatible client and test both tools.
-✅ Verify that the tools operate in read-only mode and handle errors appropriately.
+✅ Agent 1 – Requirement Analyst: Understand user requirements and convert them into structured specifications.
+✅ Agent 2 – Researcher: Retrieve relevant technical information, documentation, or implementation references.
+✅ Agent 3 – Reviewer: Validate the proposed solution for completeness, accuracy, and alignment with requirements.
+ 
+✅ Implement task handoffs between the three agents.
+✅ Maintain context and share relevant information across agents.
+✅ Generate a consolidated output containing implementation recommendations.
+✅ Compare how the same workflow can be implemented using CrewAI and LangGraph.
+✅ Document the advantages, limitations, and trade-offs of both approaches.
  
 ✅ Deliverables
-• Functional Python MCP server
-• Document search and checklist tools
-• Tool schemas and input validation
-• Test cases and execution results
-• MCP server setup and testing notes
+• Functional 3-role multi-agent prototype
+• Agent roles and task definitions
+• Agent communication and handoff implementation
+• CrewAI vs LangGraph comparison
+• Sample execution results
+• Framework trade-off and recommendation notes
  
-🎥 Watch: Build Your Own MCP Server in Python (FastMCP Tutorial)
-👨‍🏫 Instructor: Tim TEN
-⏱️ Duration: 8.3 mins (Backup video available: 7 mins)
-💡 Key Takeaway: MCP enables AI agents to interact with external tools through a standardized interface. Building reliable MCP integrations requires well-defined tool schemas, proper input validation, and secure execution. These are essential foundations for developing scalable, enterprise-ready AI agents.
+🎥 Watch: Which AI Agent Framework Wins? LangGraph vs CrewAI vs AutoGen vs OpenAI Agents SDK
+👨‍🏫 Instructor: AI Anytime
+⏱️ Duration: 21.8 mins (Backup video available: 5 mins)
+💡 Key Takeaway: Multi-agent systems enable complex tasks to be distributed across specialized AI agents. The real value comes from effective collaboration, clear responsibilities, controlled handoffs, and selecting the right orchestration framework for the business requirement.
  
-Learning URL: https://www.youtube.com/watch?v=LwFKMtrGx5s
+Learning URL: https://www.youtube.com/watch?v=u7L6otd9KgU
