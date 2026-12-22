@@ -1,41 +1,45 @@
-🚀 Day 19/30 – Tracing & Observability: Monitoring and Debugging AI Agents
-Yesterday, we explored Agent Orchestration and built integrated multi-agent workflows using LangGraph. Today's focus is on Tracing & Observability, where we'll learn how to monitor AI agent execution, track performance, identify failures, and optimize LLM applications using Langfuse. 🔍🤖
+🚀 Day 20/30 – Evaluation & Regression: Testing AI Agents and RAG Pipelines
  
-The goal is to move beyond building AI agents and focus on understanding how they behave, identifying bottlenecks, and ensuring reliability in production environments.
+Yesterday, we explored Tracing & Observability using Langfuse to monitor AI agent execution, track performance, and identify failures. Today's focus is on Evaluation & Regression Testing, where we'll learn how to systematically evaluate AI applications, validate outputs, and ensure that changes do not negatively impact existing functionality. 🧪🤖
+The goal is to move beyond monitoring AI systems and focus on building repeatable testing frameworks that ensure accuracy, reliability, and consistent performance.
  
 📊 Key Concepts
-🔹 LLM Observability: Monitoring AI applications to understand their behavior, performance, reliability, and execution patterns.
-🔹 Langfuse: An open-source LLM engineering platform that provides tracing, debugging, prompt management, and performance monitoring.
-🔹 Traces: Capture the complete execution journey of an AI request, including LLM calls, tool executions, and agent interactions.
-🔹 Spans: Represent individual operations within a trace, helping identify which step consumes time or causes failures.
-🔹 Prompt Tracking: Monitor prompts, responses, and model configurations to understand how they influence AI outputs.
-🔹 Latency Monitoring: Measure execution time across LLM calls, retrieval operations, and agent workflows.
-🔹 Token & Cost Tracking: Monitor token consumption and estimated API costs to optimize application efficiency.
-🔹 Failure Analysis: Identify errors, failed tool calls, timeouts, and unexpected agent behavior.
-🔹 Performance Optimization: Use observability insights to improve response times, reduce costs, and enhance reliability.
+🔹 AI Evaluation: Measuring the quality, accuracy, relevance, and reliability of AI-generated responses.
+🔹 Ragas Framework: An evaluation framework designed to assess RAG applications using metrics such as faithfulness, context precision, context recall, and response relevancy.
+🔹 Regression Testing: Ensuring that changes to prompts, models, retrieval strategies, or agent workflows do not negatively impact previously working functionality.
+🔹 Golden Datasets: Curated sets of questions, expected answers, and source references used as benchmarks for evaluating AI applications.
+🔹 Pytest Framework: A Python testing framework that enables automated and repeatable testing of AI application components.
+🔹 Retrieval Quality: Evaluating whether the RAG pipeline retrieves relevant and sufficient information to answer user queries.
+🔹 Groundedness & Faithfulness: Verifying that AI-generated responses are supported by retrieved information without introducing unsupported claims.
+🔹 Schema Validation: Ensuring LLM outputs follow expected JSON structures, required fields, and data types.
+🔹 Tool Correctness: Validating whether AI agents select the appropriate tools, provide valid inputs, and handle tool responses correctly.
+🔹 Evaluator Limitations: Understanding that automated evaluation metrics may not always reflect real-world accuracy and should be supported by human review.
  
 💻 Hands-on Task
-Integrate Langfuse observability into the existing LangGraph multi-agent workflow developed on Day 18.
+Implement a repeatable evaluation and regression testing framework for the RAG and multi-agent workflows developed during previous sessions.
 The implementation should include:
-✅ Step 1 – Langfuse Setup: Configure Langfuse for monitoring LLM and agent executions.
-✅ Step 2 – Trace Integration: Instrument LLM calls, agent interactions, and tool executions.
-✅ Step 3 – Span Tracking: Capture individual workflow stages such as Requirement Analysis, Knowledge Retrieval, and Solution Design.
-✅ Step 4 – Latency Monitoring: Measure execution time for each stage and identify performance bottlenecks.
-✅ Step 5 – Token & Cost Tracking: Capture token usage and estimated costs for LLM interactions.
-✅ Step 6 – Failure Tracking: Simulate or capture failed tool calls, timeouts, and error scenarios.
-✅ Step 7 – Dashboard Analysis: Review traces in Langfuse and identify opportunities for optimization.
+✅ Step 1 – Golden Dataset: Reuse or enhance the 15–20 golden questions created during Day 10.
+✅ Step 2 – Ragas Evaluation: Evaluate retrieval quality, context relevance, and answer faithfulness using Ragas metrics.
+✅ Step 3 – Pytest Integration: Create automated test cases for the RAG pipeline and agent workflows.
+✅ Step 4 – Groundedness Validation: Verify that generated answers are supported by retrieved source documents.
+✅ Step 5 – Schema Validation: Test structured LLM outputs against predefined JSON schemas.
+✅ Step 6 – Tool Correctness: Validate agent tool selection, input parameters, and execution results.
+✅ Step 7 – Regression Testing: Modify a prompt or retrieval configuration and compare results against the previous baseline.
+✅ Step 8 – Evaluation Report: Document test results, failures, observations, and improvement recommendations.
  
 ✅ Deliverables
-• Langfuse tracing integration
-• Trace dashboard / sample traces
-• LLM and agent execution logs
-• Latency and token usage observations
-• Failure and error-tracking examples
-• Performance optimization recommendations
+• Evaluation report
+• Golden dataset with 15–20 test questions
+• Ragas evaluation results
+• Automated Pytest test cases
+• Retrieval and groundedness evaluation
+• Schema and tool validation results
+• Regression testing observations
+• Recommendations for improving AI application quality
  
-🎥 Watch: LLM Observability with Langfuse: Debugging a Broken RAG Agent
-👨‍🏫 Instructor: Langfuse
-⏱️ Duration: 4 mins (Backup video available: 18 mins)
-💡 Key Takeaway: Building an AI agent is only part of the engineering process. Understanding how it behaves in real-world scenarios is equally important. Observability helps us identify failures, optimize performance, control costs, and build reliable, production-ready AI systems.
+🎥 Watch: How to Evaluate Your RAG Pipeline with RAGAS | Full End-to-End Project
+👨‍🏫 Instructor: GenAIElite
+⏱️ Duration: 17.8 mins (Backup video available: 9 mins)
+💡 Key Takeaway: A reliable AI application is not just one that produces accurate answers today. It must consistently deliver quality results even as models, prompts, and workflows evolve. Continuous evaluation and regression testing are essential for building trustworthy, production-ready AI systems.
  
-Learning URL: https://www.youtube.com/watch?v=I2HhkwlXw8c
+Learning URL: https://www.youtube.com/watch?v=SjwTae-dLrw

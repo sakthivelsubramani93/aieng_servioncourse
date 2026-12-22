@@ -1,8 +1,12 @@
-langfuse>=3.0.0,<4.0.0
-langgraph>=0.2.0
+# core eval suite is dependency-light (stdlib only) so it runs offline in CI
+pytest>=8.0.0
+jsonschema>=4.0.0
+pandas>=2.0.0
+# optional: LLM generation + Ragas (Steps 2/4 with real LLM judges)
+ragas>=0.2.10,<0.4.0
 langchain>=0.3.0
 langchain-core>=0.3.0
 langchain-openai>=0.2.0
 langchain-google-genai>=2.0.0
+datasets>=2.0.0
 python-dotenv>=1.0.0
-pytest>=8.0.0

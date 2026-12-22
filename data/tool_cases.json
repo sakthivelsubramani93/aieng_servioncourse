@@ -1,0 +1,97 @@
+[
+  {
+    "id": "t01",
+    "query": "How many days do I have to ask for a refund on an annual plan?",
+    "expected_tool": "search_knowledge_base",
+    "expected_args": {},
+    "expected_ok": true
+  },
+  {
+    "id": "t02",
+    "query": "Which region is the copilot deployed in?",
+    "expected_tool": "search_knowledge_base",
+    "expected_args": {},
+    "expected_ok": true
+  },
+  {
+    "id": "t03",
+    "query": "Estimate the cost of 120000 input tokens and 30000 output tokens on gpt-4o-mini.",
+    "expected_tool": "calculate_cost",
+    "expected_args": {
+      "model": "gpt-4o-mini",
+      "input_tokens": 120000,
+      "output_tokens": 30000
+    },
+    "expected_ok": true,
+    "expected_result": 0.036
+  },
+  {
+    "id": "t04",
+    "query": "What would 1M input and 1M output tokens cost on gpt-4o?",
+    "expected_tool": "calculate_cost",
+    "expected_args": {
+      "model": "gpt-4o",
+      "input_tokens": 1000000,
+      "output_tokens": 1000000
+    },
+    "expected_ok": true,
+    "expected_result": 12.5
+  },
+  {
+    "id": "t05",
+    "query": "Estimate the cost of 5k input tokens and 2k output tokens on gpt-9000.",
+    "expected_tool": "calculate_cost",
+    "expected_args": {
+      "model": "gpt-9000",
+      "input_tokens": 5000,
+      "output_tokens": 2000
+    },
+    "expected_ok": false,
+    "expected_error": "unknown model"
+  },
+  {
+    "id": "t06",
+    "query": "Show me document d05.",
+    "expected_tool": "get_document",
+    "expected_args": {
+      "doc_id": "d05"
+    },
+    "expected_ok": true
+  },
+  {
+    "id": "t07",
+    "query": "Open document d99 please.",
+    "expected_tool": "get_document",
+    "expected_args": {
+      "doc_id": "d99"
+    },
+    "expected_ok": false,
+    "expected_error": "not found"
+  },
+  {
+    "id": "t08",
+    "query": "Hello!",
+    "expected_tool": null,
+    "expected_args": {},
+    "expected_ok": true
+  },
+  {
+    "id": "t09",
+    "query": "What is the escalation confidence threshold?",
+    "expected_tool": "search_knowledge_base",
+    "expected_args": {},
+    "expected_ok": true
+  },
+  {
+    "id": "t10",
+    "query": "How much would 250k input tokens and 50k output tokens cost with gemini-2.0-flash?",
+    "expected_tool": "calculate_cost",
+    "expected_args": {
+      "model": "gemini-2.0-flash",
+      "input_tokens": 250000,
+      "output_tokens": 50000
+    },
+    "expected_ok": true,
+    "expected_result": 0.045
+  }
+]
