@@ -1,45 +1,42 @@
-🚀 Day 20/30 – Evaluation & Regression: Testing AI Agents and RAG Pipelines
- 
-Yesterday, we explored Tracing & Observability using Langfuse to monitor AI agent execution, track performance, and identify failures. Today's focus is on Evaluation & Regression Testing, where we'll learn how to systematically evaluate AI applications, validate outputs, and ensure that changes do not negatively impact existing functionality. 🧪🤖
-The goal is to move beyond monitoring AI systems and focus on building repeatable testing frameworks that ensure accuracy, reliability, and consistent performance.
+🚀 Day 21/30 – AI Security: Securing LLMs and AI Agent Applications
+Yesterday, we explored Evaluation & Regression Testing to ensure AI applications deliver accurate and reliable results. Today's focus is on AI Security, where we'll learn how to protect LLM applications and AI agents from prompt injection, sensitive data exposure, and unauthorized access. 🔐🤖
+The goal is to understand how to identify security risks, protect sensitive information, and build secure, enterprise-ready AI applications.
  
 📊 Key Concepts
-🔹 AI Evaluation: Measuring the quality, accuracy, relevance, and reliability of AI-generated responses.
-🔹 Ragas Framework: An evaluation framework designed to assess RAG applications using metrics such as faithfulness, context precision, context recall, and response relevancy.
-🔹 Regression Testing: Ensuring that changes to prompts, models, retrieval strategies, or agent workflows do not negatively impact previously working functionality.
-🔹 Golden Datasets: Curated sets of questions, expected answers, and source references used as benchmarks for evaluating AI applications.
-🔹 Pytest Framework: A Python testing framework that enables automated and repeatable testing of AI application components.
-🔹 Retrieval Quality: Evaluating whether the RAG pipeline retrieves relevant and sufficient information to answer user queries.
-🔹 Groundedness & Faithfulness: Verifying that AI-generated responses are supported by retrieved information without introducing unsupported claims.
-🔹 Schema Validation: Ensuring LLM outputs follow expected JSON structures, required fields, and data types.
-🔹 Tool Correctness: Validating whether AI agents select the appropriate tools, provide valid inputs, and handle tool responses correctly.
-🔹 Evaluator Limitations: Understanding that automated evaluation metrics may not always reflect real-world accuracy and should be supported by human review.
+🔹 AI Security: Protecting AI applications, models, data, and integrations against potential security threats and vulnerabilities.
+🔹 Prompt Injection: Understanding how malicious instructions embedded in user inputs or retrieved documents can manipulate AI agent behavior.
+🔹 Secrets Management: Protecting API keys, access tokens, credentials, and other sensitive information from unauthorized exposure.
+🔹 Personally Identifiable Information (PII): Identifying and protecting sensitive personal information such as names, email addresses, phone numbers, and identification details.
+🔹 Data Boundaries: Ensuring AI agents access only authorized information and do not expose confidential data across users, systems, or applications.
+🔹 OWASP Top 10 for LLM Applications: Understanding common security risks affecting LLM-powered applications and recommended mitigation approaches.
+🔹 Threat Modeling: Identifying potential security threats, attack surfaces, vulnerabilities, and appropriate preventive controls.
+🔹 Input Validation & Output Filtering: Validating incoming requests and checking generated responses to reduce security risks.
+🔹 Secure Tool Execution: Ensuring AI agents invoke tools with appropriate permissions and cannot perform unauthorized actions.
  
 💻 Hands-on Task
-Implement a repeatable evaluation and regression testing framework for the RAG and multi-agent workflows developed during previous sessions.
+Perform a security assessment of the RAG and multi-agent workflows developed during previous sessions.
 The implementation should include:
-✅ Step 1 – Golden Dataset: Reuse or enhance the 15–20 golden questions created during Day 10.
-✅ Step 2 – Ragas Evaluation: Evaluate retrieval quality, context relevance, and answer faithfulness using Ragas metrics.
-✅ Step 3 – Pytest Integration: Create automated test cases for the RAG pipeline and agent workflows.
-✅ Step 4 – Groundedness Validation: Verify that generated answers are supported by retrieved source documents.
-✅ Step 5 – Schema Validation: Test structured LLM outputs against predefined JSON schemas.
-✅ Step 6 – Tool Correctness: Validate agent tool selection, input parameters, and execution results.
-✅ Step 7 – Regression Testing: Modify a prompt or retrieval configuration and compare results against the previous baseline.
-✅ Step 8 – Evaluation Report: Document test results, failures, observations, and improvement recommendations.
+✅ Step 1 – Threat Modeling: Identify potential security risks in the existing AI agent workflow, including user inputs, document retrieval, tool calls, and generated responses.
+✅ Step 2 – Prompt Injection Testing: Create synthetic documents containing malicious instructions and verify that the AI agent treats them as untrusted content rather than executable instructions.
+✅ Step 3 – PII Detection: Create sample datasets containing synthetic personal information and identify sensitive fields.
+✅ Step 4 – PII Redaction: Implement masking or redaction of sensitive information before sending data to an LLM.
+✅ Step 5 – Secrets Protection: Verify that API keys, credentials, and tokens are not exposed in prompts, logs, or generated responses.
+✅ Step 6 – Data Boundary Validation: Test whether the agent respects access restrictions and prevents unauthorized information retrieval.
+✅ Step 7 – Security Testing: Execute positive and negative test scenarios to validate security controls.
+✅ Step 8 – Risk Documentation: Record identified vulnerabilities, their potential impact, and recommended mitigation measures.
  
 ✅ Deliverables
-• Evaluation report
-• Golden dataset with 15–20 test questions
-• Ragas evaluation results
-• Automated Pytest test cases
-• Retrieval and groundedness evaluation
-• Schema and tool validation results
-• Regression testing observations
-• Recommendations for improving AI application quality
+• AI security threat model
+• Prompt injection test scenarios and results
+• Synthetic PII detection and redaction implementation
+• Secrets and data boundary validation results
+• Security test cases and observations
+• Risk assessment and mitigation recommendations
  
-🎥 Watch: How to Evaluate Your RAG Pipeline with RAGAS | Full End-to-End Project
-👨‍🏫 Instructor: GenAIElite
-⏱️ Duration: 17.8 mins (Backup video available: 9 mins)
-💡 Key Takeaway: A reliable AI application is not just one that produces accurate answers today. It must consistently deliver quality results even as models, prompts, and workflows evolve. Continuous evaluation and regression testing are essential for building trustworthy, production-ready AI systems.
+🎥 Watch: OWASP Top 10 for LLM Applications 2025 Full Overview
+👨‍🏫 Instructor: Giskard
+⏱️ Duration: 4.2 mins (Backup video available: 4 mins)
+💡 Key Takeaway: Building intelligent AI applications is not enough. They must also be secure. A production-ready AI system should protect sensitive information, recognize untrusted instructions, enforce access boundaries, and prevent unauthorized actions.
+Security must be built into AI applications from the beginning, not added as an afterthought. 🔐
  
-Learning URL: https://www.youtube.com/watch?v=SjwTae-dLrw
+Learning URL: https://www.youtube.com/watch?v=j04st4edDKI
