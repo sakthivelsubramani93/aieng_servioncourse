@@ -1,20 +1,11 @@
-# FDE Day 21 - AI Security for LLM and Agent Applications
-
-A small, self-contained RAG + multi-agent pipeline with security controls. No API key or third-party package is needed (Python 3.9+).
+# FDE Day 22 - Guardrails and Permissions for AI Agents
 
 ```bash
-python -m unittest -v              # security tests
-python run_assessment.py           # unprotected vs protected report
-python -m secure_agent.repo_scan   # hard-coded secret check
+pip install -r requirements.txt
+python -m unittest -v
+python demo.py
 ```
 
-- `secure_agent/` detectors, agents, tool gate, dataset redaction
-- `data/` synthetic documents (including poisoned ones) and PII
-- `tests/`, `reports/`, `docs/` (threat model, risk register)
-- `notebook/` Google Colab notebook
+Uses a mock planner, so no API key is needed. Python 3.10 to 3.13. To use a real LLM, pass any object with `plan(message) -> JSON string` to `Guardrail(planner=...)`.
 
-Optional real model: `pip install anthropic`, set `ANTHROPIC_API_KEY`, then use `SecureAgent(llm=ClaudeLLM())`.
-
-To plug in your own RAG, replace `SecureAgent.retrieve`, keeping the access filter ahead of ranking.
-
-This is a learning project, not production-ready: see `docs/risk_register.md`.
+Self-contained sample RAG data; replace the tools in `guardrails/tools.py` with your own read-only retrievers. See `docs/implementation_notes.md`, `reports/` and `notebook/`.

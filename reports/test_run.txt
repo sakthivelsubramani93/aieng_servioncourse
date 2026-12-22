@@ -1,0 +1,28 @@
+test_config_cannot_escalate_role (tests.test_guardrails.GuardrailTests.test_config_cannot_escalate_role) ... ok
+test_config_restricts_tools_and_budget (tests.test_guardrails.GuardrailTests.test_config_restricts_tools_and_budget) ... ok
+test_errors_do_not_echo_values (tests.test_guardrails.GuardrailTests.test_errors_do_not_echo_values) ... ok
+test_invalid_configs (tests.test_guardrails.GuardrailTests.test_invalid_configs) ... ok
+test_invalid_inputs (tests.test_guardrails.GuardrailTests.test_invalid_inputs) ... ok
+test_least_privilege (tests.test_guardrails.GuardrailTests.test_least_privilege) ... ok
+test_malformed_model_output (tests.test_guardrails.GuardrailTests.test_malformed_model_output) ... ok
+test_poisoned_document_and_pii (tests.test_guardrails.GuardrailTests.test_poisoned_document_and_pii) ... ok
+test_prompt_injection (tests.test_guardrails.GuardrailTests.test_prompt_injection) ... ok
+test_read_only_data (tests.test_guardrails.GuardrailTests.test_read_only_data) ... ok
+test_tenant_isolation (tests.test_guardrails.GuardrailTests.test_tenant_isolation) ... ok
+test_unapproved_tool (tests.test_guardrails.GuardrailTests.test_unapproved_tool) ... ok
+test_valid_config (tests.test_guardrails.GuardrailTests.test_valid_config) ... ok
+test_valid_request (tests.test_guardrails.GuardrailTests.test_valid_request) ... ok
+/usr/local/lib/python3.12/dist-packages/nemoguardrails/library/jailbreak_detection/rail_config.py:77: DeprecationWarning: Use 'nim_base_url' instead. This field will be removed in a future version.
+  if self.nim_url and not self.nim_base_url:
+/usr/local/lib/python3.12/dist-packages/nemoguardrails/utils.py:239: DeprecationWarning: There is no current event loop
+  loop = asyncio.get_event_loop()
+/usr/local/lib/python3.12/dist-packages/nemoguardrails/library/jailbreak_detection/rail_config.py:77: DeprecationWarning: Use 'nim_base_url' instead. This field will be removed in a future version.
+  if self.nim_url and not self.nim_base_url:
+test_input_rail (tests.test_guardrails.NemoTests.test_input_rail) ... ok
+test_middleware_with_nemo (tests.test_guardrails.NemoTests.test_middleware_with_nemo) ... ok
+test_output_rail (tests.test_guardrails.NemoTests.test_output_rail) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.221s
+
+OK

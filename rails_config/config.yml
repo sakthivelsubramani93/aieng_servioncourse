@@ -1,0 +1,7 @@
+rails:
+  input:
+    flows:
+      - check input safety
+  output:
+    flows:
+      - check output safety

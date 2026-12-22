@@ -1,42 +1,44 @@
-🚀 Day 21/30 – AI Security: Securing LLMs and AI Agent Applications
-Yesterday, we explored Evaluation & Regression Testing to ensure AI applications deliver accurate and reliable results. Today's focus is on AI Security, where we'll learn how to protect LLM applications and AI agents from prompt injection, sensitive data exposure, and unauthorized access. 🔐🤖
-The goal is to understand how to identify security risks, protect sensitive information, and build secure, enterprise-ready AI applications.
+🚀 Day 22/30 – Guardrails & Permissions: Building Secure and Controlled AI Agents
+ 
+Yesterday, we explored AI Security, focusing on prompt injection, sensitive data protection, threat modeling, and security testing. Today's focus is on Guardrails & Permissions, where we'll learn how to control AI agent behavior, validate inputs and outputs, and enforce security boundaries using frameworks such as NVIDIA NeMo Guardrails. 🔐🤖
+The goal is to move beyond identifying security threats and focus on implementing practical safeguards that prevent unauthorized actions, validate AI-generated outputs, and ensure agents operate within defined permissions.
  
 📊 Key Concepts
-🔹 AI Security: Protecting AI applications, models, data, and integrations against potential security threats and vulnerabilities.
-🔹 Prompt Injection: Understanding how malicious instructions embedded in user inputs or retrieved documents can manipulate AI agent behavior.
-🔹 Secrets Management: Protecting API keys, access tokens, credentials, and other sensitive information from unauthorized exposure.
-🔹 Personally Identifiable Information (PII): Identifying and protecting sensitive personal information such as names, email addresses, phone numbers, and identification details.
-🔹 Data Boundaries: Ensuring AI agents access only authorized information and do not expose confidential data across users, systems, or applications.
-🔹 OWASP Top 10 for LLM Applications: Understanding common security risks affecting LLM-powered applications and recommended mitigation approaches.
-🔹 Threat Modeling: Identifying potential security threats, attack surfaces, vulnerabilities, and appropriate preventive controls.
-🔹 Input Validation & Output Filtering: Validating incoming requests and checking generated responses to reduce security risks.
-🔹 Secure Tool Execution: Ensuring AI agents invoke tools with appropriate permissions and cannot perform unauthorized actions.
+🔹 AI Guardrails: Rules and controls that help ensure AI applications behave safely, reliably, and within defined operational boundaries.
+🔹 Input Validation: Checking user inputs for invalid formats, suspicious instructions, and potentially unsafe requests before processing.
+🔹 Output Validation: Ensuring AI-generated responses follow expected formats, schemas, and security requirements.
+🔹 Tool Allowlists: Restricting AI agents to a predefined list of approved tools and operations.
+🔹 Least Privilege Principle: Providing AI agents only the minimum permissions required to complete their assigned tasks.
+🔹 Read-Only Permissions: Preventing agents from modifying, deleting, or updating data when only information retrieval is required.
+🔹 Schema Validation: Validating AI-generated JSON or configuration files against predefined schemas using tools such as Pydantic or JSON Schema.
+🔹 Guardrail Middleware: A security layer that validates requests, enforces permissions, and checks responses before they reach users or external systems.
+🔹 NeMo Guardrails: An NVIDIA framework for implementing programmable guardrails around LLM-powered applications.
+🔹 Defense in Depth: Combining multiple security controls rather than relying on a single validation mechanism.
  
 💻 Hands-on Task
-Perform a security assessment of the RAG and multi-agent workflows developed during previous sessions.
+Enhance the existing RAG and multi-agent workflows by implementing guardrail middleware and enforcing tool-level permissions.
 The implementation should include:
-✅ Step 1 – Threat Modeling: Identify potential security risks in the existing AI agent workflow, including user inputs, document retrieval, tool calls, and generated responses.
-✅ Step 2 – Prompt Injection Testing: Create synthetic documents containing malicious instructions and verify that the AI agent treats them as untrusted content rather than executable instructions.
-✅ Step 3 – PII Detection: Create sample datasets containing synthetic personal information and identify sensitive fields.
-✅ Step 4 – PII Redaction: Implement masking or redaction of sensitive information before sending data to an LLM.
-✅ Step 5 – Secrets Protection: Verify that API keys, credentials, and tokens are not exposed in prompts, logs, or generated responses.
-✅ Step 6 – Data Boundary Validation: Test whether the agent respects access restrictions and prevents unauthorized information retrieval.
-✅ Step 7 – Security Testing: Execute positive and negative test scenarios to validate security controls.
-✅ Step 8 – Risk Documentation: Record identified vulnerabilities, their potential impact, and recommended mitigation measures.
+✅ Step 1 – Guardrail Setup: Explore NVIDIA NeMo Guardrails and understand how input and output controls can be integrated into an AI application.
+✅ Step 2 – Input Validation: Implement checks to identify invalid inputs and suspicious instructions before processing.
+✅ Step 3 – Tool Allowlisting: Define an approved list of tools that agents are permitted to execute.
+✅ Step 4 – Read-Only Enforcement: Restrict agent tools to read-only operations such as document search, checklist retrieval, and knowledge lookup.
+✅ Step 5 – Least Privilege: Ensure agents cannot access unauthorized resources or execute restricted operations.
+✅ Step 6 – Schema Validation: Validate AI-generated configurations against predefined JSON schemas using Pydantic or JSON Schema.
+✅ Step 7 – Output Validation: Reject malformed or unauthorized configurations and return appropriate validation errors.
+✅ Step 8 – Security Testing: Test valid requests, unauthorized tool calls, invalid configurations, and prompt injection attempts.
  
 ✅ Deliverables
-• AI security threat model
-• Prompt injection test scenarios and results
-• Synthetic PII detection and redaction implementation
-• Secrets and data boundary validation results
-• Security test cases and observations
-• Risk assessment and mitigation recommendations
+• Functional guardrail middleware
+• Input and output validation implementation
+• Tool allowlist and read-only permission controls
+• JSON Schema / Pydantic validation
+• Security test cases and execution results
+• Guardrail implementation notes
  
-🎥 Watch: OWASP Top 10 for LLM Applications 2025 Full Overview
-👨‍🏫 Instructor: Giskard
-⏱️ Duration: 4.2 mins (Backup video available: 4 mins)
-💡 Key Takeaway: Building intelligent AI applications is not enough. They must also be secure. A production-ready AI system should protect sensitive information, recognize untrusted instructions, enforce access boundaries, and prevent unauthorized actions.
-Security must be built into AI applications from the beginning, not added as an afterthought. 🔐
+🎥 Watch: NeMo Guardrails Tutorial: Protect Your LLM Chatbot from Prompt Injection (Python) | AI Security EP-8
+👨‍🏫 Instructor: Nidhi Chouhan
+⏱️ Duration: 54.3 mins (Backup video available: 3 mins)
+💡 Key Takeaway: A secure AI agent should not have unrestricted access to tools, data, or systems. Guardrails, schema validation, and least-privilege permissions help ensure that AI applications operate safely and predictably.
+The objective is not just to make AI agents intelligent, but to make their actions controlled, validated, and trustworthy. 🔐
  
-Learning URL: https://www.youtube.com/watch?v=j04st4edDKI
+Learning URL: https://www.youtube.com/watch?v=0JIWua2GxMg
