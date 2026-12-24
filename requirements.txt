@@ -1,2 +1,1 @@
-nemoguardrails==0.25.0
-pydantic>=2.7,<3
+langgraph==1.3.6
