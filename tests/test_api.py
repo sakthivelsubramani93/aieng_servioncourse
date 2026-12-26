@@ -1,10 +1,13 @@
 import unittest
+
 from fastapi.testclient import TestClient
+
 from app.config import Settings
 from app.main import create_app
 
 KEY = "k" * 24
 ASK = {"question": "annual leave"}
+
 
 class ApiTests(unittest.TestCase):
     def setUp(self):
@@ -34,6 +37,7 @@ class ApiTests(unittest.TestCase):
 
     def test_key_not_in_repr(self):
         self.assertNotIn(KEY, repr(Settings(api_key=KEY)))
+
 
 if __name__ == "__main__":
     unittest.main()

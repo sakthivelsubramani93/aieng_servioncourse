@@ -1,4 +1,8 @@
-import os, sys, uvicorn
+import os
+import sys
+
+import uvicorn
+
 from .main import create_app
 
 try:

@@ -1,10 +1,11 @@
-# FDE Day 24 - Docker Packaging
+# FDE Day 25 - CI Pipeline with GitHub Actions
 
-FastAPI service around the Day 23 LangGraph agent. Start with `docs/docker_guide.md`.
+FastAPI RAG/agent service with a CI workflow in `.github/workflows/ci.yml`.
 
 ```bash
-pip install -r requirements-dev.txt && python -m unittest -v
-./scripts/verify.sh
+pip install -r requirements-dev.txt
+./scripts/ci_local.sh          # same checks as CI
+./scripts/github_demo.sh       # create a private repo and produce red + green PR runs
 ```
 
-See `reports/docker_evidence.txt`: that run used a stand-in base image, so rerun `./scripts/verify.sh` with the default base. The compose files and GitHub workflow have not been run.
+See `docs/ci_notes.md`. LLM and retriever are simulated, so CI needs no secrets.

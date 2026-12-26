@@ -1,47 +1,47 @@
-🚀 Day 24/30 – Docker Packaging: Containerizing AI Applications for Deployment
+🚀 Day 25/30 – CI Pipeline: Automating Code Quality & Testing with GitHub Actions
+Yesterday, we explored Docker Packaging, focusing on containerizing AI applications and preparing them for deployment. Today's focus is on Continuous Integration (CI), where we'll learn how to automate code quality checks, testing, and dependency validation using GitHub Actions. ⚙️🤖
  
-Yesterday, we explored Reliability Engineering, focusing on retries, timeouts, rate limits, caching, and error handling. Today's focus is on Docker Packaging, where we'll learn how to containerize AI applications, manage environment configurations, and prepare our solutions for deployment. 🐳🤖
-The goal is to move beyond running AI applications locally and focus on packaging them into portable, consistent, and deployment-ready containers.
+The goal is to move beyond manually testing AI applications and focus on building automated CI pipelines that validate code changes before they are merged into the main branch.
  
 📊 Key Concepts
-🔹 Docker Fundamentals: Understanding how Docker packages applications and their dependencies into lightweight, portable containers.
-🔹 Dockerfile: A configuration file containing instructions to build a Docker image, including dependencies, runtime settings, and application startup commands.
-🔹 Docker Images: Packaged application environments containing the code, dependencies, and configurations required for execution.
-🔹 Docker Containers: Running instances of Docker images that provide isolated execution environments.
-🔹 Environment Variables: Managing application configurations such as API endpoints, model settings, and runtime parameters without hardcoding values.
-🔹 Secrets Hygiene: Protecting API keys, credentials, and sensitive configurations from being exposed in Docker images, source code, or logs.
-🔹 Docker Build & Run: Understanding how to build Docker images, start containers, and verify application functionality.
-🔹 Port Mapping: Exposing containerized application endpoints for local access and testing.
-🔹 Development vs Production Configuration: Separating local testing configurations from production settings to ensure secure deployments.
-🔹 Container Portability: Ensuring applications run consistently across development, testing, and deployment environments.
+🔹 Continuous Integration (CI): Automatically building, validating, and testing code whenever developers introduce changes.
+🔹 GitHub Actions: GitHub's automation platform for executing CI workflows based on repository events such as pull requests and code pushes.
+🔹 CI Workflow: A YAML-based configuration that defines automated jobs, steps, and execution conditions.
+🔹 Pull Request Validation: Automatically running quality checks and tests whenever a pull request is created or updated.
+🔹 Code Linting: Identifying coding errors, formatting issues, and potential problems using tools such as Ruff or Flake8.
+🔹 Pytest Automation: Running automated Python test cases to validate application functionality and prevent regressions.
+🔹 Dependency Checks: Identifying vulnerable or outdated dependencies using tools such as pip-audit.
+🔹 Build Validation: Ensuring the application and its dependencies can be installed and tested successfully.
+🔹 CI Status Checks: Providing clear pass/fail results to help developers identify issues before merging code.
+🔹 Quality Gates: Preventing code changes from being merged when required validation checks fail.
  
 💻 Hands-on Task
-Containerize the existing FastAPI-based RAG or multi-agent application using Docker and run it locally with a non-production configuration.
+Build a GitHub Actions CI pipeline for the existing FastAPI-based RAG or multi-agent application.
 The implementation should include:
-✅ Step 1 – Docker Setup: Install Docker and verify the local container environment.
-✅ Step 2 – Dockerfile Creation: Create a Dockerfile defining the Python runtime, application dependencies, and startup command.
-✅ Step 3 – Dependency Management: Package the required Python libraries using requirements.txt or an equivalent dependency file.
-✅ Step 4 – Environment Configuration: Configure application settings using environment variables.
-✅ Step 5 – Secrets Protection: Ensure API keys and credentials are not hardcoded or included in Docker images.
-✅ Step 6 – Image Build: Build a Docker image for the FastAPI application.
-✅ Step 7 – Container Execution: Run the application locally using Docker with non-production settings.
-✅ Step 8 – API Validation: Test the containerized API endpoints and verify expected responses.
-✅ Step 9 – Error Handling: Review container logs and troubleshoot configuration or dependency issues.
-✅ Step 10 – Documentation: Prepare a simple guide explaining how to build, configure, run, and test the Docker container.
+✅ Step 1 – Repository Setup: Push the existing AI application code to a GitHub repository.
+✅ Step 2 – Workflow Creation: Create a GitHub Actions workflow file under .github/workflows/ci.yml.
+✅ Step 3 – Pull Request Trigger: Configure the workflow to execute automatically whenever a pull request is created or updated.
+✅ Step 4 – Python Environment: Set up the required Python version and install project dependencies.
+✅ Step 5 – Code Linting: Integrate Ruff or Flake8 to validate code quality.
+✅ Step 6 – Automated Testing: Execute existing Pytest test cases for the RAG pipeline, agent workflows, and API endpoints.
+✅ Step 7 – Dependency Security: Run pip-audit to identify known vulnerabilities in Python dependencies.
+✅ Step 8 – Failure Validation: Introduce a controlled test failure to verify that the pipeline correctly detects issues.
+✅ Step 9 – Successful Execution: Fix identified issues and achieve a successful CI workflow run.
+✅ Step 10 – Documentation: Capture workflow execution results and document the CI configuration.
  
 ✅ Deliverables
-• Functional Docker image
-• Dockerfile and dependency configuration
-• Containerized FastAPI / AI application
-• Environment variable configuration
-• Local container execution results
-• API endpoint testing evidence
-• Docker build and run guide
+• Functional GitHub Actions CI workflow
+• .github/workflows/ci.yml configuration
+• Automated linting and Pytest execution
+• Dependency vulnerability check results
+• Successful CI workflow execution (Green Run)
+• Pull request validation evidence
+• CI implementation notes
  
-🎥 Watch: Dockerize FastAPI App for Development and Production | Scalable and Hot-Reload
-👨‍🏫 Instructor: Build With LaL
-⏱️ Duration: 14 mins (Longer learning option available: 79 mins)
-💡 Key Takeaway: Building an AI application is only one part of the engineering journey. Packaging it correctly ensures that the application can run consistently across different environments.
-Docker helps transform locally developed AI prototypes into portable, reproducible, and deployment-ready applications. 🐳
+🎥 Watch: Python CI/CD Pipeline Tutorial: Automate Testing with GitHub Actions
+👨‍🏫 Instructor: Ab Momin
+⏱️ Duration: 4 mins (Backup video available: 12 mins)
+💡 Key Takeaway: A production-ready AI application requires more than functional code. Automated CI pipelines help ensure that every change is validated, tested, and checked for potential issues before integration.
+Continuous Integration transforms manual quality checks into a repeatable, automated process, improving code reliability, security, and development efficiency. ⚙️
  
-Learning URL: https://www.youtube.com/watch?v=DmLUO9M9EBQ
+Learning URL: https://www.youtube.com/watch?v=kIynR_Tsqps

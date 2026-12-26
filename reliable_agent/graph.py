@@ -1,25 +1,42 @@
 """LangGraph workflow: retriever agent -> answer agent -> (fallback)."""
-import asyncio, logging, uuid
-from typing import TypedDict
-from langgraph.graph import StateGraph, START, END
-from .resilience import (call, event, Policy, TTLCache, ServiceFailed, InvalidResponse,
-                         REQUEST_ID)
-from .services import Retriever, LLM
 
-FALLBACK = "I can't complete this request right now. Please try again later and quote your request ID."
+import asyncio
+import logging
+import uuid
+from typing import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from .resilience import REQUEST_ID, InvalidResponse, Policy, ServiceFailed, TTLCache, call, event
+from .services import LLM, Retriever
+
+FALLBACK = (
+    "I can't complete this request right now. Please try again later and quote your request ID."
+)
 NO_DATA = "I couldn't find information about that in the knowledge base."
+
 
 class State(TypedDict, total=False):
     tenant: str
     question: str
     docs: list
     answer: str
-    status: str          # ok | degraded | no_data | fallback
+    status: str  # ok | degraded | no_data | fallback
     error: str
 
+
 class ReliableAgent:
-    def __init__(self, retriever=None, primary=None, backup=None, policy=None,
-                 limiter=None, sleep=asyncio.sleep, deadline=45.0, cache=None):
+    def __init__(
+        self,
+        retriever=None,
+        primary=None,
+        backup=None,
+        policy=None,
+        limiter=None,
+        sleep=asyncio.sleep,
+        deadline=45.0,
+        cache=None,
+    ):
         self.retriever = retriever or Retriever()
         self.primary = primary or LLM("primary")
         self.backup = backup or LLM("backup")
@@ -43,7 +60,9 @@ class ReliableAgent:
         docs = self.cache.get(key)
         if docs is None:
             try:
-                docs = await self._call("retrieve", lambda: self.retriever.search(s["tenant"], s["question"]))
+                docs = await self._call(
+                    "retrieve", lambda: self.retriever.search(s["tenant"], s["question"])
+                )
             except ServiceFailed as e:
                 return {"error": str(e)}
             self.cache.put(key, docs)
@@ -59,17 +78,19 @@ class ReliableAgent:
             event("cache_hit", operation="llm")
             return {"answer": hit, "status": "ok"}
         for llm, status in ((self.primary, "ok"), (self.backup, "degraded")):
+
             async def invoke(llm=llm):
                 text = await llm.answer(s["question"], s["docs"])
                 if not isinstance(text, str) or not text.strip():
                     raise InvalidResponse("empty")
                 return text
+
             try:
                 text = await self._call(f"llm:{llm.name}", invoke)
             except ServiceFailed as e:
                 error = str(e)
                 continue
-            if status == "ok":                  # never cache degraded answers
+            if status == "ok":  # never cache degraded answers
                 self.cache.put(key, text)
             return {"answer": text, "status": status}
         return {"error": error}
@@ -90,15 +111,20 @@ class ReliableAgent:
         try:
             question = " ".join(question.lower().split())
             if not question or len(question) > 500:
-                return {"request_id": rid, "status": "rejected", "answer": "Please send 1-500 characters."}
+                return {
+                    "request_id": rid,
+                    "status": "rejected",
+                    "answer": "Please send 1-500 characters.",
+                }
             event("request_start", tenant=tenant)
             out = await asyncio.wait_for(
-                self.graph.ainvoke({"tenant": tenant, "question": question}), self.deadline)
+                self.graph.ainvoke({"tenant": tenant, "question": question}), self.deadline
+            )
             status, answer = out["status"], out["answer"]
-        except asyncio.TimeoutError:
+        except TimeoutError:
             event("fallback", logging.ERROR, cause="workflow_deadline")
             status, answer = "fallback", FALLBACK
-        except Exception as e:   # last line of defence: log the type only
+        except Exception as e:  # last line of defence: log the type only
             event("fallback", logging.ERROR, cause=type(e).__name__)
             status, answer = "fallback", FALLBACK
         finally:

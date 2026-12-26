@@ -1,11 +1,13 @@
 """All settings come from environment variables. No secret has a default."""
+
 import os
 from dataclasses import dataclass, field
+
 
 @dataclass(frozen=True)
 class Settings:
     env: str = "development"
-    api_key: str = field(default="", repr=False)     # never printed
+    api_key: str = field(default="", repr=False)  # never printed
     tenant: str = "acme"
     log_level: str = "INFO"
     llm_timeout: float = 10.0
@@ -19,8 +21,14 @@ class Settings:
         if self.llm_timeout <= 0 or self.rate_per_second <= 0:
             raise ValueError("LLM_TIMEOUT and RATE_LIMIT_PER_SECOND must be positive")
 
+
 def load():
     e = os.environ
-    return Settings(e.get("APP_ENV", "development"), e.get("APP_API_KEY", ""),
-                    e.get("APP_TENANT", "acme"), e.get("LOG_LEVEL", "INFO").upper(),
-                    float(e.get("LLM_TIMEOUT", "10")), float(e.get("RATE_LIMIT_PER_SECOND", "5")))
+    return Settings(
+        e.get("APP_ENV", "development"),
+        e.get("APP_API_KEY", ""),
+        e.get("APP_TENANT", "acme"),
+        e.get("LOG_LEVEL", "INFO").upper(),
+        float(e.get("LLM_TIMEOUT", "10")),
+        float(e.get("RATE_LIMIT_PER_SECOND", "5")),
+    )
