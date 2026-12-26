@@ -1,9 +1,10 @@
-# FDE Day 23 - Reliable LangGraph Agents
+# FDE Day 24 - Docker Packaging
+
+FastAPI service around the Day 23 LangGraph agent. Start with `docs/docker_guide.md`.
 
 ```bash
-pip install -r requirements.txt
-python -m unittest -v    # fast: waits are recorded, not slept
-python simulate.py       # real 1/2/4 s backoff, writes reports/
+pip install -r requirements-dev.txt && python -m unittest -v
+./scripts/verify.sh
 ```
 
-No API key needed: the retriever and LLMs are simulated (`reliable_agent/services.py`). Replace them with your own services. See `docs/observations.md`, `reports/`, `notebook/`.
+See `reports/docker_evidence.txt`: that run used a stand-in base image, so rerun `./scripts/verify.sh` with the default base. The compose files and GitHub workflow have not been run.

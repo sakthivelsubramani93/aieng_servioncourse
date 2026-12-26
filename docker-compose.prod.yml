@@ -1,0 +1,14 @@
+# Production-like: use on its own with -f; APP_API_KEY must be set in the shell
+services:
+  api:
+    build: .
+    environment:
+      APP_ENV: production
+      APP_API_KEY: ${APP_API_KEY:?set APP_API_KEY}
+      LOG_LEVEL: WARNING
+    ports: ["127.0.0.1:8000:8000"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped

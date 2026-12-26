@@ -1,0 +1,6 @@
+**
+!requirements.txt
+!app/**
+!reliable_agent/**
+**/__pycache__
+**/.env*
