@@ -1,11 +1,12 @@
-# FDE Day 25 - CI Pipeline with GitHub Actions
+# FDE Day 26 - CXone Implementation Assistant (system design)
 
-FastAPI RAG/agent service with a CI workflow in `.github/workflows/ci.yml`.
+Read `docs/01` to `docs/07` in order (Mermaid diagrams render on GitHub).
 
 ```bash
-pip install -r requirements-dev.txt
-./scripts/ci_local.sh          # same checks as CI
-./scripts/github_demo.sh       # create a private repo and produce red + green PR runs
+pip install -r requirements.txt
+python -m assistant.workflow   # approval pause and resume
+python -m estimate.model       # recompute cost and latency
+python -m unittest -v
 ```
 
-See `docs/ci_notes.md`. LLM and retriever are simulated, so CI needs no secrets.
+The workflow is a skeleton with stubbed agents, not the designed system. CXone endpoints must be confirmed in the NiCE developer portal.
