@@ -1,0 +1,26 @@
+{
+ "base": [
+  "Confirm business hours and holidays",
+  "Create test users and permissions",
+  "Run end-to-end test contacts",
+  "Agree rollback and go-live sign-off"
+ ],
+ "voice": [
+  "Verify phone numbers and caller ID"
+ ],
+ "chat": [
+  "Test widget on target browsers"
+ ],
+ "email": [
+  "Verify mailbox forwarding"
+ ],
+ "salesforce": [
+  "Approve integration user in a sandbox"
+ ],
+ "zendesk": [
+  "Approve API credential in a sandbox"
+ ],
+ "recording": [
+  "Legal sign-off on consent message"
+ ]
+}

@@ -1,0 +1,14 @@
+test_api_key (tests.test_e2e.EndToEnd.test_api_key) ... ok
+test_full_workflow (tests.test_e2e.EndToEnd.test_full_workflow) ... ok
+test_invalid_input (tests.test_e2e.EndToEnd.test_invalid_input) ... ok
+test_pii_not_stored (tests.test_e2e.EndToEnd.test_pii_not_stored) ... ok
+test_session_context_survives_restart (tests.test_e2e.EndToEnd.test_session_context_survives_restart) ... ok
+test_tools_unavailable_fallback (tests.test_e2e.EndToEnd.test_tools_unavailable_fallback) ... mcp attempt 1 failed: ExceptionGroup
+mcp attempt 2 failed: ExceptionGroup
+ok
+test_unknown_integration_is_partial (tests.test_e2e.EndToEnd.test_unknown_integration_is_partial) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 5.486s
+
+OK
