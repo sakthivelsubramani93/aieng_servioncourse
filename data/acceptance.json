@@ -1,0 +1,11 @@
+[
+ {"id":"AT01","name":"Voice with IVR, callback and Salesforce","turns":["Voice support with IVR and callback for 40 agents with Salesforce"],"status":"draft_ready","areas":["voice","ivr","callback","salesforce"],"agents":40},
+ {"id":"AT02","name":"Clarification then draft","turns":["We need a new contact center","Chat and email with reporting"],"status":"draft_ready","areas":["chat","email","reporting"]},
+ {"id":"AT03","name":"Large deployment","turns":["Voice for 1,000 agents"],"status":"draft_ready","areas":["voice"],"agents":1000},
+ {"id":"AT04","name":"Excluded channel","turns":["We need chat but we don't need voice"],"status":"draft_ready","areas":["chat"]},
+ {"id":"AT05","name":"Several exclusions","turns":["No voice or chat, email only please"],"status":"draft_ready","areas":["email"]},
+ {"id":"AT06","name":"Chat with call recording","turns":["Chat support with call recording"],"status":"draft_ready","areas":["chat","recording"]},
+ {"id":"AT07","name":"Contact address is not a channel","turns":["Chat support, contact me at lead@example.com"],"status":"draft_ready","areas":["chat"]},
+ {"id":"AT08","name":"Unsupported channel is reported","turns":["Voice and WhatsApp support"],"status":"partial","areas":["voice"],"warns":"whatsapp"},
+ {"id":"AT09","name":"Unsupported integration is reported","turns":["Email support with ServiceNow"],"status":"partial","areas":["email"],"warns":"servicenow"}
+]

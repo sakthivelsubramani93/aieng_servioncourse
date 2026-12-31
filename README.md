@@ -1,11 +1,11 @@
-# FDE Day 27 - Capstone: CXone Implementation Assistant
+# FDE Day 28 - End-to-End Validation
+
+The Day 27 assistant with defects fixed, plus validation tests.
 
 ```bash
 pip install -r requirements.txt
-python -m unittest -v
-python demo.py
-uvicorn app.main:create_app --factory    # UI: http://127.0.0.1:8000  API docs: /docs
+python validate.py        # all tests, writes reports/validation_report.md
+python acceptance_report.py  # scenario table
 ```
 
-No API key is needed. Optional LLM summary: `pip install anthropic` and set `ANTHROPIC_API_KEY`.
-Set `APP_API_KEY` to protect the API. See `docs/api_and_architecture.md`.
+Scenarios: `data/acceptance.json`. Docs: `docs/defect_log.md`, `docs/limitations.md`.

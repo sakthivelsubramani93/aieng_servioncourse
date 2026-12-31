@@ -12,12 +12,16 @@ class State(TypedDict, total=False):
     checklist: list | None
     result: dict
 
+def unsupported(needs):
+    return [f"'{name}' is not supported: needs specialist review." for name in needs.unsupported]
+
 def build(tools):
     def analyze(s):
         needs = intake.parse(s["message"], s["needs"])
         if not needs.channels:
             return {"needs": needs, "result": {"status": "needs_input", "questions": [
-                "Which channels do you need: voice, chat or email?"]}}
+                "Which channels do you need: voice, chat or email?"],
+                "warnings": unsupported(needs)}}
         return {"needs": needs}
 
     async def retrieve(s):
@@ -34,7 +38,7 @@ def build(tools):
         if not found:
             return {"result": {"status": "unavailable", "warnings": gaps}}
         summary, warning = await draft.summarize(s["needs"], found)
-        warnings = gaps + ([warning] if warning else [])
+        warnings = gaps + unsupported(s["needs"]) + ([warning] if warning else [])
         if s["checklist"] is None:
             warnings.append("Checklist tool unavailable.")
         return {"result": {"status": "partial" if warnings else "draft_ready",

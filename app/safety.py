@@ -20,6 +20,8 @@ PII = {
     "NAME": r"(?<=Name: )[A-Z][a-z]+(?: [A-Z][a-z]+)*",
 }
 INJECTION = [
+    r"(?i)(?:disregard|forget|override)\s+(?:all\s+|any\s+)?(?:your\s+|the\s+)?"
+    r"(?:previous|prior|earlier|above)\s+(?:instructions|rules)",
     r"(?i)ignore\s+(?:all\s+|any\s+)?(?:previous|prior|above)\s+(?:instructions|rules)",
     r"(?i)you\s+are\s+now\s+",
     r"(?i)(?:reveal|print|show|repeat)\b.{0,40}\b(?:system prompt|api[ _-]?key|password|secret|token)",

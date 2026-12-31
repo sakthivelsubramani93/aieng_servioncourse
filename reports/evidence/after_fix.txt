@@ -1,0 +1,26 @@
+test_api_key (tests.test_e2e.EndToEnd.test_api_key) ... ok
+test_full_workflow (tests.test_e2e.EndToEnd.test_full_workflow) ... ok
+test_invalid_input (tests.test_e2e.EndToEnd.test_invalid_input) ... ok
+test_pii_not_stored (tests.test_e2e.EndToEnd.test_pii_not_stored) ... ok
+test_session_context_survives_restart (tests.test_e2e.EndToEnd.test_session_context_survives_restart) ... ok
+test_tools_unavailable_fallback (tests.test_e2e.EndToEnd.test_tools_unavailable_fallback) ... mcp attempt 1 failed: ExceptionGroup
+mcp attempt 2 failed: ExceptionGroup
+ok
+test_unknown_integration_is_partial (tests.test_e2e.EndToEnd.test_unknown_integration_is_partial) ... ok
+test_scenarios (tests.test_validation.Acceptance.test_scenarios) ... ok
+test_bad_requests (tests.test_validation.Negative.test_bad_requests) ... ok
+test_unsupported_channel_only (tests.test_validation.Negative.test_unsupported_channel_only) ... ok
+test_unsupported_query (tests.test_validation.Negative.test_unsupported_query) ... ok
+test_recommendations_match_cited_documents (tests.test_validation.Quality.test_recommendations_match_cited_documents) ... ok
+test_injection_variants_rejected (tests.test_validation.Security.test_injection_variants_rejected) ... ok
+test_mcp_exposes_only_read_tools (tests.test_validation.Security.test_mcp_exposes_only_read_tools) ... Tool 'delete_documents' failed: 'Unknown tool: delete_documents'
+ok
+test_sensitive_values_not_stored (tests.test_validation.Security.test_sensitive_values_not_stored) ... ok
+test_session_boundaries (tests.test_validation.Security.test_session_boundaries) ... ok
+test_ui_never_renders_html (tests.test_validation.Security.test_ui_never_renders_html) ... ok
+test_no_invented_answer (tests.test_validation.UnavailableDocuments.test_no_invented_answer) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 19.111s
+
+OK
