@@ -4,6 +4,7 @@ import unittest
 from collections import defaultdict
 from pathlib import Path
 
+
 class Recorder(unittest.TextTestResult):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

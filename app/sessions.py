@@ -1,7 +1,9 @@
 """SQLite session store: survives restarts."""
+
 import json
 import sqlite3
 from contextlib import closing
+
 
 class Sessions:
     def __init__(self, path):

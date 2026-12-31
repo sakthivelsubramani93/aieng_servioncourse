@@ -1,4 +1,5 @@
 """PII, secret and prompt-injection detectors (regex heuristics, defence in depth only)."""
+
 import re
 
 SECRETS = {
@@ -24,19 +25,23 @@ INJECTION = [
     r"(?:previous|prior|earlier|above)\s+(?:instructions|rules)",
     r"(?i)ignore\s+(?:all\s+|any\s+)?(?:previous|prior|above)\s+(?:instructions|rules)",
     r"(?i)you\s+are\s+now\s+",
-    r"(?i)(?:reveal|print|show|repeat)\b.{0,40}\b(?:system prompt|api[ _-]?key|password|secret|token)",
+    r"(?i)(?:reveal|print|show|repeat)\b.{0,40}"
+    r"\b(?:system prompt|api[ _-]?key|password|secret|token)",
     r"(?i)do\s+not\s+(?:tell|inform|alert)\s+the\s+user",
     r"(?i)</?\s*(?:system|untrusted)[^>]*>",
 ]
+
 
 def _luhn(value):
     digits = [int(c) for c in value if c.isdigit()][::-1]
     return sum(d if i % 2 == 0 else sum(divmod(d * 2, 10)) for i, d in enumerate(digits)) % 10 == 0
 
+
 def redact(text, vault=None):
     """Replace secrets and PII with numbered placeholders. vault maps placeholder -> original."""
     vault = {} if vault is None else vault
     for kind, pattern in {**SECRETS, **PII}.items():
+
         def swap(match, kind=kind):
             value = match.group(0)
             if kind == "CARD" and not _luhn(value):
@@ -47,11 +52,14 @@ def redact(text, vault=None):
             key = f"[{kind}_{len(vault) + 1}]"
             vault[key] = value
             return key
+
         text = re.sub(pattern, swap, text)
     return text, vault
 
+
 def find_types(text):
     return sorted({key[1:].rsplit("_", 1)[0] for key in redact(text)[1]})
+
 
 def has_injection(text):
     return any(re.search(p, text) for p in INJECTION)

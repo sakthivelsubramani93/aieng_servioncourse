@@ -3,7 +3,6 @@ import hmac
 import logging
 import os
 import uuid
-from collections import defaultdict
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException
@@ -18,10 +17,11 @@ from .workflow import build
 log = logging.getLogger("assistant")
 UI = Path(__file__).resolve().parent.parent / "static" / "index.html"
 
+
 def create_app(tools=None, db_path=None):
     store = Sessions(db_path or os.getenv("SESSION_DB", "sessions.db"))
     graph = build(tools or McpTools())
-    locks = defaultdict(asyncio.Lock)     # per process; run one worker
+    locks = [asyncio.Lock() for _ in range(64)]  # fixed size; per process, run one worker
     key = os.getenv("APP_API_KEY", "")
     app = FastAPI(title="CXone Implementation Assistant", version="1.0.0")
 
@@ -48,19 +48,21 @@ def create_app(tools=None, db_path=None):
         if has_injection(body.message):
             raise HTTPException(422, "message contains a suspicious instruction")
         sid = body.session_id or uuid.uuid4().hex
-        async with locks[sid]:
+        async with locks[hash(sid) % len(locks)]:
             session = store.get(sid)
             if body.session_id and session is None:
                 raise HTTPException(404, "unknown session")
             session = session or {"needs": {}, "history": []}
             message = redact(body.message)[0]
             out = await graph.ainvoke({"message": message, "needs": Needs(**session["needs"])})
-            response = AssistantResponse(session_id=sid, request_id=uuid.uuid4().hex,
-                                         needs=out["needs"], **out["result"])
+            response = AssistantResponse(
+                session_id=sid, request_id=uuid.uuid4().hex, needs=out["needs"], **out["result"]
+            )
             session["needs"] = out["needs"].model_dump()
-            session["history"] = [*session["history"], {
-                "request_id": response.request_id, "message": message,
-                "status": response.status}][-50:]
+            session["history"] = [
+                *session["history"],
+                {"request_id": response.request_id, "message": message, "status": response.status},
+            ][-50:]
             store.save(sid, session)
         return response
 

@@ -1,12 +1,21 @@
 """Turn free text into structured needs, merging with earlier turns."""
+
 import re
 
 from .schemas import Needs
 
 TERMS = {
-    "channels": {"voice": r"voice|\bphone\b(?!\s+number)|\bcalls?\b(?!\s+record)", "chat": r"\bchat", "email": r"e-?mail"},
-    "features": {"ivr": r"\bivr\b|menu", "callback": r"call ?back", "recording": r"record",
-                 "reporting": r"report|dashboard"},
+    "channels": {
+        "voice": r"voice|\bphone\b(?!\s+number)|\bcalls?\b(?!\s+record)",
+        "chat": r"\bchat",
+        "email": r"e-?mail",
+    },
+    "features": {
+        "ivr": r"\bivr\b|menu",
+        "callback": r"call ?back",
+        "recording": r"record",
+        "reporting": r"report|dashboard",
+    },
     "integrations": {"salesforce": r"salesforce", "zendesk": r"zendesk", "sap": r"\bsap\b"},
 }
 
@@ -14,7 +23,9 @@ UNSUPPORTED = ("whatsapp", "sms", "video", "social media", "servicenow", "hubspo
 # A negation applies up to the next punctuation mark or "but".
 NEGATION = re.compile(
     r"\b(?:no|not(?!\s+only)|without|remove|don['’]?t (?:need|want)|do not (?:need|want))\b"
-    r"(.*?)(?=\bbut\b|[.,;!?]|$)")
+    r"(.*?)(?=\bbut\b|[.,;!?]|$)"
+)
+
 
 def parse(message, previous):
     # redaction placeholders such as [EMAIL_1] must not be read as requirements

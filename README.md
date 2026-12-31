@@ -1,18 +1,18 @@
-# FDE Day 29 - Demo Preparation
+# CXone Implementation Assistant v1.0.0 (FDE Day 30)
 
-| Deliverable | File |
-|---|---|
-| Deck (notes = script) | `demo/CXone_Assistant_Demo.pptx` |
-| 9:35 script | `demo/demo_script.md` |
-| Live scenario and checklist | `demo/runbook.md` |
-| Architecture | `demo/architecture_walkthrough.md` |
-| Contributions (fill in) | `demo/contributions.md` |
-| Value and metrics | `demo/value_and_metrics.md` |
-| Limitations | `docs/limitations.md` |
+Turns a business requirement into a sourced draft plan and checklist. Demonstration release, sample knowledge only.
 
 ```bash
 pip install -r requirements.txt
 python validate.py
-python preflight.py 5
-uvicorn app.main:create_app --factory
+uvicorn app.main:create_app --factory   # UI: http://127.0.0.1:8000  API: /docs
 ```
+
+| Need | Read |
+|---|---|
+| Architecture and API | `docs/api_and_architecture.md` |
+| Setup, handover, release | `handover/` |
+| Limitations and defects | `docs/limitations.md`, `docs/defect_log.md` |
+| Assessment | `assessment/` |
+| Leadership | `leadership/` |
+| Colab | `notebook/` |

@@ -1,4 +1,5 @@
 """MCP client. One server process per request: simple and isolated, but adds startup latency."""
+
 import asyncio
 import logging
 import sys
@@ -10,6 +11,7 @@ from mcp.client.stdio import stdio_client
 ROOT = Path(__file__).resolve().parent.parent
 log = logging.getLogger("assistant")
 
+
 class McpTools:
     def __init__(self, args=("-m", "app.mcp_server"), timeout=20.0):
         self.params = StdioServerParameters(command=sys.executable, args=list(args), cwd=str(ROOT))
@@ -17,6 +19,7 @@ class McpTools:
 
     async def gather(self, topics):
         """Return (hits per topic, checklist or None). Raises if search is unavailable."""
+
         async def run():
             async with stdio_client(self.params) as (read, write):
                 async with ClientSession(read, write) as session:

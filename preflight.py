@@ -1,5 +1,4 @@
 """Demo readiness: run the exact live scenario, check outcomes and time each step."""
-import json
 import statistics
 import sys
 import tempfile

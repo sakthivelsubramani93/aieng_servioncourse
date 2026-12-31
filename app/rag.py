@@ -1,4 +1,5 @@
 """Small BM25 retriever over data/knowledge."""
+
 import math
 import re
 from collections import Counter
@@ -6,8 +7,10 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
+
 def tokens(text):
     return re.findall(r"[a-z0-9]+", text.lower())
+
 
 def search(query, k=2, min_score=0.5):
     docs = []

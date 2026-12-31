@@ -1,4 +1,5 @@
 """End to end through FastAPI, LangGraph and a real MCP server process."""
+
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from app.main import create_app
 from app.tools_client import McpTools
+
 
 class EndToEnd(unittest.TestCase):
     def setUp(self):
@@ -59,12 +61,14 @@ class EndToEnd(unittest.TestCase):
 
     def test_api_key(self):
         import os
+
         os.environ["APP_API_KEY"] = "test-only-key"
         try:
             client = TestClient(create_app(db_path=self.db))
             self.assertEqual(self.send("chat", client).status_code, 401)
         finally:
             del os.environ["APP_API_KEY"]
+
 
 if __name__ == "__main__":
     unittest.main()
